@@ -287,14 +287,7 @@ class VisitorTracker {
             const popup = document.getElementById('visitorPopup');
             if (!popup) return;
             popup.classList.add('active');
-
-            // Auto-dismiss after 10 seconds
-            this._popupTimer = setTimeout(() => this.hidePopup(), 10000);
-
-            // Dismiss on click outside the popup content box
-            popup.addEventListener('click', (e) => {
-                if (e.target === popup) this.hidePopup();
-            }, { once: true });
+            // Popup only closes via "Notify Visit" (form submit) or "Skip" button
         }, 2000);
     }
 
