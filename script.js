@@ -30,6 +30,7 @@ class VisitorTracker {
         this.storageKey = 'samuel_muli_visitor_data';
         this.sessionKey = 'visitor_session';
         this.sheetTotals = null; // cached {total, today} fetched from sheet
+        this._visitLogged = false; // guards against duplicate logToSheet calls
         this.initialize();
     }
 
@@ -84,15 +85,13 @@ class VisitorTracker {
                         ? `${latest.city}, ${latest.country}`
                         : (latest.ip || 'Unknown');
                     localStorage.setItem(this.storageKey, JSON.stringify(visits));
-                    // Now that we have IP/location, log the complete visit to the sheet
-                    this.logToSheet(latest);
+                    // Location enriched in localStorage; logToSheet fires exactly
+                    // once from popup dismiss (skip) or form submit — not here.
                     this.updateDisplay();
                 }
             })
             .catch(() => {
-                // IP fetch failed — still log to sheet with whatever we have
-                const visits = this.getStoredVisits();
-                if (visits.length > 0) this.logToSheet(visits[visits.length - 1]);
+                // IP fetch failed — popup dismiss/submit will still log whatever we have
             });
     }
 
@@ -295,6 +294,12 @@ class VisitorTracker {
         clearTimeout(this._popupTimer);
         const popup = document.getElementById('visitorPopup');
         if (popup) popup.classList.remove('active');
+        // Skip path: log the anonymous visit exactly once
+        if (!this._visitLogged) {
+            this._visitLogged = true;
+            const visits = this.getStoredVisits();
+            if (visits.length > 0) this.logToSheet(visits[visits.length - 1]);
+        }
     }
 
     setupEventListeners() {
@@ -352,6 +357,8 @@ class VisitorTracker {
             localStorage.setItem(this.storageKey, JSON.stringify(visits));
         }
 
+        // Mark logged BEFORE hidePopup() so the skip-guard doesn't fire a second log
+        this._visitLogged = true;
         // Log enriched record (with name/email/purpose) to Google Sheet
         this.logToSheet({ ...mergedVisit, notify_me: formData.get('notify_me') === 'on' });
 
