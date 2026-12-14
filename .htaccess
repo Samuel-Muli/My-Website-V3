@@ -1,20 +1,23 @@
 RewriteEngine On
 
-# Force HTTPS (existing rule - keeps all traffic secure)
+# Keep the existing HTTPS policy and cPanel PHP handler.
 RewriteCond %{HTTPS} off
-RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# Extensionless URLs: Redirect .html to clean URL and rewrite clean to .html
-# First, redirect any .html requests to without .html (external redirect for clean URLs)
-RewriteCond %{THE_REQUEST} \s/([^.]+)\.html[\s?] [NC]
-RewriteRule ^ /%1 [R=301,L]
+# Protect the optional server log and repository metadata on Apache.
+RewriteRule ^(?:visitors\.json|\.git(?:/|$)) - [F,L,NC]
 
-# Then, if not a real file or directory, add .html internally (invisible to user)
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([^\.]+)$ $1.html [NC,L]
+# The portfolio uses one document. Direct requests also work without JS routing.
+RewriteCond %{THE_REQUEST} \s/+(?:[^?\s]+/)?(?:index(?:\.html)?|home)/?[?\s] [NC]
+RewriteRule ^(?:index(?:\.html)?|home)/?$ ./ [R=302,L]
+RewriteRule ^(about|services|portfolio|contact)/$ $1 [R=302,L]
+RewriteRule ^(?:about|services|portfolio|contact)$ index.html [END]
 
-# PHP handler (existing - unchanged, for contact.php etc.)
+# Preserve the deployed extensionless tool URLs and incoming .html links.
+RewriteCond %{THE_REQUEST} \s/+[^?\s]*\.html[?\s] [NC]
+RewriteRule ^(Your\x20Age|unit\x20converter)\.html$ $1 [R=302,L]
+RewriteRule ^(Your\x20Age|unit\x20converter)$ $1.html [END]
+
 # php -- BEGIN cPanel-generated handler, do not edit
 # Set the “ea-php74” package as the default “PHP” programming language.
 <IfModule mime_module>

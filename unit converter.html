@@ -1,611 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Unit Converter</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unit converter | Samuel Muli</title>
+  <meta name="description" content="Convert measurements as you type. Save a result to keep it in your history.">
+  <meta name="author" content="Samuel Muli">
+  <meta name="theme-color" content="#fafaf8">
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="theme-color" content="#007bff">
-  <link rel="icon" href="img/image.png" type="image/png">
-  <!-- Apply saved theme before render to avoid flash -->
-  <script>
-    (function () {
-      var t = localStorage.getItem('theme') || 'light';
-      document.documentElement.setAttribute('data-theme', t);
-    })();
-  </script>
-  <style>
-    /* Inherit theme variables set on <html> by script.js */
-    :root {
-      --uc-bg: #f4f8fb;
-      --uc-card: #fff;
-      --uc-text: #333;
-      --uc-border: #ccc;
-      --uc-result-bg: #f0f9ff;
-      --uc-result-border: #007bff;
-      --uc-result-color: #0056b3;
-      --uc-history-bg: #f9f9f9;
-      --uc-cat-bg: #e3f2fd;
-      --uc-shortcut-bg: #fff8e1;
-    }
-
-    [data-theme="dark"] {
-      --uc-bg: #0d1117;
-      --uc-card: #161b22;
-      --uc-text: #c9d1d9;
-      --uc-border: #30363d;
-      --uc-result-bg: #0d2137;
-      --uc-result-border: #0ef;
-      --uc-result-color: #0ef;
-      --uc-history-bg: #1c2128;
-      --uc-cat-bg: #1c2a3a;
-      --uc-shortcut-bg: #2a2200;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 20px;
-      background: var(--uc-bg);
-      color: var(--uc-text);
-      transition: background 0.3s ease, color 0.3s ease;
-    }
-
-    .app-container {
-      max-width: 500px;
-      margin: auto;
-      background: var(--uc-card);
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-      transition: background 0.3s ease;
-    }
-
-    h1 {
-      text-align: center;
-      color: #007bff;
-    }
-
-    h2 {
-      color: var(--uc-text);
-    }
-
-    .categories {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 20px;
-    }
-
-    .category-btn {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      background: var(--uc-cat-bg);
-      color: #007bff;
-      font-weight: bold;
-      transition: background 0.3s ease;
-    }
-
-    .category-btn.active {
-      background: #007bff;
-      color: #fff;
-    }
-
-    .converter-section {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-    }
-
-    input,
-    select {
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid var(--uc-border);
-      font-size: 16px;
-      background: var(--uc-card);
-      color: var(--uc-text);
-      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-    }
-
-    button {
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid var(--uc-border);
-      font-size: 16px;
-    }
-
-    #swap-btn {
-      background: var(--uc-history-bg);
-      color: var(--uc-text);
-      cursor: pointer;
-      transition: background 0.3s ease;
-    }
-
-    .convert-btn-wrapper {
-      width: 100%;
-      text-align: center;
-      margin-top: 12px;
-    }
-
-    .convert-btn {
-      width: 100%;
-      background: #007bff;
-      color: white;
-      font-weight: bold;
-      border: none;
-      padding: 12px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .result {
-      margin-top: 20px;
-      padding: 15px;
-      background: var(--uc-result-bg);
-      border-left: 5px solid var(--uc-result-border);
-      border-radius: 8px;
-      font-size: 18px;
-      font-weight: bold;
-      color: var(--uc-result-color);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-      text-align: center;
-      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-    }
-
-    ul#history-list {
-      list-style: none;
-      padding: 0;
-    }
-
-    ul#history-list li {
-      padding: 6px;
-      margin: 4px 0;
-      background: var(--uc-history-bg);
-      border-radius: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--uc-text);
-      transition: background 0.3s ease;
-    }
-
-    ul#history-list button {
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      color: red;
-      font-size: 18px;
-    }
-
-    .shortcuts {
-      margin-top: 20px;
-      padding: 15px;
-      background: var(--uc-shortcut-bg);
-      border-left: 5px solid #ff9800;
-      border-radius: 8px;
-      color: var(--uc-text);
-      transition: background 0.3s ease;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .install-wrapper {
-      text-align: center;
-      margin-top: 20px;
-    }
-
-    .install-btn {
-      background: #28a745;
-      color: white;
-      font-size: 16px;
-      padding: 12px 20px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .install-btn:hover {
-      background: #218838;
-    }
-
-    /* Theme toggle for unit converter */
-    .theme-toggle {
-      position: fixed;
-      bottom: 2rem;
-      right: 2rem;
-      width: 44px;
-      height: 44px;
-      background: #007bff;
-      color: #fff;
-      border: none;
-      border-radius: 50%;
-      font-size: 1.4rem;
-      cursor: pointer;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 12px rgba(0, 123, 255, 0.5);
-      transition: transform 0.3s, box-shadow 0.3s;
-    }
-
-    .theme-toggle:hover {
-      transform: scale(1.1);
-    }
-
-    /* Cookie banner */
-    .cookie-banner {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      background: var(--uc-card);
-      border-top: 3px solid #007bff;
-      padding: 1rem 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-      z-index: 99999;
-      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.15);
-      font-size: 14px;
-      color: var(--uc-text);
-    }
-
-    .cookie-buttons {
-      display: flex;
-      gap: 0.8rem;
-    }
-
-    .cookie-accept,
-    .cookie-reject {
-      padding: 6px 16px;
-      border: none;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .cookie-accept {
-      background: #007bff;
-      color: #fff;
-    }
-
-    .cookie-reject {
-      background: transparent;
-      border: 2px solid #007bff;
-      color: #007bff;
-    }
-  </style>
+  <link rel="stylesheet" href="tools.css">
+  <script src="script.js" defer></script>
+  <script type="module" src="converter.js"></script>
 </head>
-
-<body>
-  <div class="app-container">
-    <h1>⚡ Smart Unit Converter</h1>
-
-    <!-- Category Buttons -->
-    <div class="categories">
-      <button class="category-btn active" data-category="length">Length</button>
-      <button class="category-btn" data-category="weight">Weight</button>
-      <button class="category-btn" data-category="temperature">Temperature</button>
-      <button class="category-btn" data-category="area">Area</button>
-      <button class="category-btn" data-category="volume">Volume</button>
-      <button class="category-btn" data-category="time">Time</button>
-    </div>
-
-    <!-- Converter Section -->
-    <div class="converter-section">
-      <input type="number" id="value" placeholder="Enter value">
-      <select id="unit-from"></select>
-      <button id="swap-btn">⇆</button>
-      <select id="unit-to"></select>
-
-      <!-- Convert button on new line -->
-      <div class="convert-btn-wrapper">
-        <button class="convert-btn" id="convert-btn">Convert</button>
+<body class="tool-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Samuel Muli, home">
+        <svg aria-hidden="true"><use href="img/icons.svg#brand"/></svg>
+      </a>
+      <nav class="navbar" aria-label="Tools">
+        <a href="unit%20converter.html" aria-current="page">Unit converter</a>
+        <a href="Your%20Age.html">Age calculator</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button theme-toggle" id="themeToggle" aria-label="Switch theme" hidden>
+          <svg class="icon moon" aria-hidden="true"><use href="img/icons.svg#moon"/></svg>
+          <svg class="icon sun" aria-hidden="true"><use href="img/icons.svg#sun"/></svg>
+        </button>
+        <a href="portfolio" class="button button-dark"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#left"/></svg>All projects</a>
       </div>
-
-      <!-- Results styled as card -->
-      <div class="result" id="result">Result will appear here</div>
     </div>
-
-    <!-- History -->
-    <h2>History</h2>
-    <ul id="history-list">
-      <li>No conversion history yet</li>
-    </ul>
-
-    <!-- Shortcuts help – now toggled by button OR pressing ? -->
-    <div style="text-align:center; margin-top:15px;">
-      <button id="shortcuts-toggle"
-        style="background:#fff8e1; border:2px solid #ff9800; color:#e65100; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:14px;">
-        ⌨️ Keyboard Shortcuts <span style="opacity:0.6;">(or press ?)</span>
-      </button>
+  </header>
+  <main id="main" class="wrap tools" tabindex="-1">
+    <p class="eyebrow">Tools</p>
+    <h1>Unit converter<span>.</span></h1>
+    <p class="tool-lead">Convert measurements as you type. Save a result to keep it in your history.</p>
+    <noscript>Turn on JavaScript in your browser to use this tool.</noscript>
+    <div class="tool-grid">
+      <section class="panel" aria-label="Converter">
+        <div class="categories" role="group" aria-label="Measurement">
+          <button aria-pressed="true" data-category="length">Length</button>
+          <button aria-pressed="false" data-category="weight">Weight</button>
+          <button aria-pressed="false" data-category="temperature">Temperature</button>
+          <button aria-pressed="false" data-category="area">Area</button>
+          <button aria-pressed="false" data-category="volume">Volume</button>
+          <button aria-pressed="false" data-category="time">Time</button>
+        </div>
+        <form id="converter">
+          <label>Value<input type="number" inputmode="decimal" required step="any" id="value" placeholder="Enter a number"></label>
+          <div class="units">
+            <label>From<select id="unit-from"></select></label>
+            <button class="icon-button" type="button" id="swap-btn" aria-label="Swap units" title="Swap units">
+              <svg class="icon" aria-hidden="true"><use href="img/icons.svg#swap"/></svg>
+            </button>
+            <label>To<select id="unit-to"></select></label>
+          </div>
+          <small id="unit-note" hidden></small>
+          <div class="result-panel">
+            <span class="tech">Result</span>
+            <output id="result" for="value unit-from unit-to">—</output>
+          </div>
+          <div class="submit-row">
+            <button type="submit" id="convert-btn" class="button button-primary">Convert &amp; save <svg class="icon" aria-hidden="true"><use href="img/icons.svg#right"/></svg></button>
+            <p role="status" id="save-message"></p>
+          </div>
+        </form>
+      </section>
+      <aside>
+        <section class="panel" aria-labelledby="recent">
+          <div class="dialog-header">
+            <h2 id="recent">History</h2>
+            <button type="button" class="text-link" id="clear-history" hidden>Clear all</button>
+          </div>
+          <ul id="history-list"></ul>
+          <p class="hint">Your last 10 saved results stay on this device.</p>
+        </section>
+        <details class="panel" id="shortcuts-panel">
+          <summary id="shortcuts-toggle">Keyboard shortcuts</summary>
+          <dl class="shortcuts">
+            <div><dt>Convert &amp; save</dt><dd>Enter</dd></div>
+            <div><dt>Swap units</dt><dd>Ctrl Shift S</dd></div>
+            <div><dt>Clear history</dt><dd>Ctrl Shift C</dd></div>
+            <div><dt>Toggle help</dt><dd>?</dd></div>
+          </dl>
+        </details>
+      </aside>
     </div>
-    <div id="shortcuts-panel" class="shortcuts hidden">
-      <h3>⌨️ Keyboard Shortcuts</h3>
-      <ul>
-        <li><b>Enter</b> → Convert</li>
-        <li><b>Ctrl + Shift + S</b> → Swap Units</li>
-        <li><b>Ctrl + Shift + C</b> → Clear History</li>
-        <li><b>?</b> → Show/Hide Shortcuts</li>
-      </ul>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a href="./">© 2026 Samuel Muli</a>
+      <button class="text-link" data-privacy hidden>Privacy settings</button>
+      <a class="text-link" href="contact">Contact me <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a>
     </div>
-
-    <!-- Install App Button -->
-    <div class="install-wrapper">
-      <button id="install-btn" class="install-btn hidden">📲 Install App</button>
-    </div>
-  </div>
-
-  <!-- <script src="script.js"></script> -->
-  <script>
-    const conversionData = {
-      length: {
-        units: ["meters", "kilometers", "centimeters", "millimeters", "miles", "yards", "feet", "inches"],
-        factors: {
-          meters: 1, kilometers: 0.001, centimeters: 100, millimeters: 1000,
-          miles: 0.000621371, yards: 1.09361, feet: 3.28084, inches: 39.3701
-        }
-      },
-      weight: {
-        units: ["kilograms", "grams", "milligrams", "pounds", "ounces", "tons"],
-        factors: {
-          kilograms: 1, grams: 1000, milligrams: 1000000,
-          pounds: 2.20462, ounces: 35.274, tons: 0.00110231
-        }
-      },
-      temperature: { units: ["celsius", "fahrenheit", "kelvin"] },
-      area: {
-        units: ["square meters", "square kilometers", "square miles", "square feet", "acres", "hectares"],
-        factors: {
-          "square meters": 1, "square kilometers": 0.000001, "square miles": 0.000000386102,
-          "square feet": 10.7639, acres: 0.000247105, hectares: 0.0001
-        }
-      },
-      volume: {
-        units: ["liters", "milliliters", "cubic meters", "cubic feet", "gallons", "pints"],
-        factors: {
-          liters: 1, milliliters: 1000, "cubic meters": 0.001,
-          "cubic feet": 0.0353147, gallons: 0.264172, pints: 2.11338
-        }
-      },
-      time: {
-        units: ["seconds", "minutes", "hours", "days", "weeks", "months", "years"],
-        factors: {
-          seconds: 1, minutes: 60, hours: 3600, days: 86400,
-          weeks: 604800, months: 2628000, years: 31536000
-        }
-      }
-    };
-
-    const categoryButtons = document.querySelectorAll('.category-btn');
-    const unitFromSelect = document.getElementById('unit-from');
-    const unitToSelect = document.getElementById('unit-to');
-    const valueInput = document.getElementById('value');
-    const convertBtn = document.getElementById('convert-btn');
-    const resultDiv = document.getElementById('result');
-    const historyList = document.getElementById('history-list');
-    const swapBtn = document.getElementById('swap-btn');
-    const overlay = document.getElementById('overlay');
-
-    let currentCategory = 'length';
-    let conversionHistory = [];
-
-    function initConverter() {
-      categoryButtons.forEach(button => {
-        button.addEventListener('click', () => {
-          setCategory(button.getAttribute('data-category'));
-          categoryButtons.forEach(btn => btn.classList.remove('active'));
-          button.classList.add('active');
-        });
-      });
-
-      convertBtn.addEventListener('click', performConversion);
-      swapBtn.addEventListener('click', swapUnits);
-      valueInput.addEventListener('input', performConversion);
-      unitFromSelect.addEventListener('change', performConversion);
-      unitToSelect.addEventListener('change', performConversion);
-
-      // Single merged keydown listener – all shortcuts handled here
-      document.addEventListener('keydown', (e) => {
-        const inInput = document.activeElement &&
-          (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT');
-        if (e.key === "Enter" && !inInput) { e.preventDefault(); performConversion(); }
-        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "c") { e.preventDefault(); clearHistory(); }
-        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "s") { e.preventDefault(); swapUnits(); }
-        // '?' only fires when NOT typing in an input
-        if (e.key === "?" && !inInput) { e.preventDefault(); toggleShortcutsPanel(); }
-      });
-
-      setCategory('length');
-      const savedHistory = localStorage.getItem('conversionHistory');
-      if (savedHistory) {
-        conversionHistory = JSON.parse(savedHistory);
-        updateHistoryDisplay();
-      }
-    }
-
-    function setCategory(category) {
-      currentCategory = category;
-      unitFromSelect.innerHTML = '';
-      unitToSelect.innerHTML = '';
-      conversionData[category].units.forEach(unit => {
-        unitFromSelect.add(new Option(unit, unit));
-        unitToSelect.add(new Option(unit, unit));
-      });
-      if (conversionData[category].units.length > 1) unitToSelect.selectedIndex = 1;
-      resultDiv.textContent = 'Result will appear here';
-    }
-
-    function performConversion() {
-      const value = parseFloat(valueInput.value);
-      if (isNaN(value)) { resultDiv.textContent = 'Please enter a valid number'; return; }
-      const fromUnit = unitFromSelect.value;
-      const toUnit = unitToSelect.value;
-      if (fromUnit === toUnit) { resultDiv.textContent = `${value} ${fromUnit} = ${value} ${toUnit}`; return; }
-
-      let result;
-      if (currentCategory === 'temperature') {
-        result = convertTemperature(value, fromUnit, toUnit);
-      } else {
-        const baseValue = value * conversionData[currentCategory].factors[fromUnit];
-        result = baseValue / conversionData[currentCategory].factors[toUnit];
-      }
-      const formattedResult = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format(result);
-      resultDiv.innerHTML = `${value} ${fromUnit} = <strong>${formattedResult} ${toUnit}</strong>`;
-      addToHistory(value, fromUnit, formattedResult, toUnit);
-    }
-
-    function convertTemperature(value, fromUnit, toUnit) {
-      let celsius;
-      switch (fromUnit) {
-        case 'celsius': celsius = value; break;
-        case 'fahrenheit': celsius = (value - 32) * 5 / 9; break;
-        case 'kelvin': celsius = value - 273.15; break;
-      }
-      switch (toUnit) {
-        case 'celsius': return celsius;
-        case 'fahrenheit': return (celsius * 9 / 5) + 32;
-        case 'kelvin': return celsius + 273.15;
-      }
-    }
-
-    function swapUnits() {
-      [unitFromSelect.value, unitToSelect.value] = [unitToSelect.value, unitFromSelect.value];
-      performConversion();
-    }
-
-    function addToHistory(value, fromUnit, result, toUnit) {
-      const conversion = {
-        value, fromUnit, result, toUnit,
-        category: currentCategory,
-        timestamp: new Date().toLocaleString()
-      };
-      conversionHistory.unshift(conversion);
-      if (conversionHistory.length > 10) conversionHistory.pop();
-      localStorage.setItem('conversionHistory', JSON.stringify(conversionHistory));
-      updateHistoryDisplay();
-    }
-
-    function updateHistoryDisplay() {
-      historyList.innerHTML = '';
-      if (conversionHistory.length === 0) {
-        historyList.innerHTML = '<li>No conversion history yet</li>';
-        return;
-      }
-      conversionHistory.forEach((c, index) => {
-        const li = document.createElement('li');
-        const text = document.createElement('span');
-        text.textContent = `${c.value} ${c.fromUnit} → ${c.result} ${c.toUnit}`;
-        const delBtn = document.createElement('button');
-        delBtn.textContent = '❌';
-        delBtn.style.border = 'none';
-        delBtn.style.background = 'transparent';
-        delBtn.style.cursor = 'pointer';
-        delBtn.onclick = () => {
-          conversionHistory.splice(index, 1);
-          localStorage.setItem('conversionHistory', JSON.stringify(conversionHistory));
-          updateHistoryDisplay();
-        };
-        li.appendChild(text);
-        li.appendChild(delBtn);
-        historyList.appendChild(li);
-      });
-    }
-
-    function clearHistory() {
-      conversionHistory = [];
-      localStorage.removeItem('conversionHistory');
-      updateHistoryDisplay();
-    }
-
-    // #5 FIX: toggleOverlay was referencing a non-existent #overlay element.
-    // Now correctly toggles the #shortcuts-panel element.
-    function toggleShortcutsPanel() {
-      const panel = document.getElementById('shortcuts-panel');
-      if (panel) panel.classList.toggle('hidden');
-    }
-
-    // (keydown listener merged into initConverter above — no duplicate needed)
-
-    // Start converter when DOM is ready
-    window.addEventListener('DOMContentLoaded', initConverter);
-
-    // #4 FIX: Service Worker & manifest removed – files don't exist (would cause 404).
-    // Uncomment and add sw.js + manifest.json to enable PWA properly.
-    // if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
-
-    // ---- Dark mode & cookie banner (shared logic) ----
-    (function () {
-      // Apply saved theme immediately
-      const savedTheme = localStorage.getItem('theme') || 'light';
-      document.documentElement.setAttribute('data-theme', savedTheme);
-
-      window.addEventListener('DOMContentLoaded', function () {
-        // Theme toggle
-        const themeBtn = document.getElementById('themeToggle');
-        if (themeBtn) {
-          themeBtn.innerHTML = savedTheme === 'dark' ? '☀️' : '🌙';
-          themeBtn.addEventListener('click', () => {
-            const current = document.documentElement.getAttribute('data-theme');
-            const next = current === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', next);
-            localStorage.setItem('theme', next);
-            themeBtn.innerHTML = next === 'dark' ? '☀️' : '🌙';
-          });
-        }
-
-        // Cookie banner
-        if (!localStorage.getItem('cookieConsent')) {
-          const banner = document.getElementById('cookieBanner');
-          if (banner) banner.style.display = 'flex';
-        }
-        document.getElementById('cookieAccept')?.addEventListener('click', () => {
-          localStorage.setItem('cookieConsent', 'accepted');
-          dismissBanner();
-        });
-        document.getElementById('cookieReject')?.addEventListener('click', () => {
-          localStorage.setItem('cookieConsent', 'rejected');
-          dismissBanner();
-        });
-        function dismissBanner() {
-          const b = document.getElementById('cookieBanner');
-          if (b) { b.style.transition = 'transform 0.3s ease'; b.style.transform = 'translateY(100%)'; setTimeout(() => b.remove(), 300); }
-        }
-
-        // Shortcuts toggle button
-        const shortcutsToggle = document.getElementById('shortcuts-toggle');
-        if (shortcutsToggle) {
-          shortcutsToggle.addEventListener('click', toggleShortcutsPanel);
-        }
-      });
-    })();
-  </script>
-
-  <!-- #14: Dark Mode Toggle -->
-  <button id="themeToggle" class="theme-toggle" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
-
-  <!-- #15: Cookie Consent Banner -->
-  <div id="cookieBanner" class="cookie-banner hidden-init" role="dialog" aria-label="Cookie consent">
-    <p>🍪 This site uses <strong>localStorage</strong> for conversion history and preferences. No data is shared.</p>
-    <div class="cookie-buttons">
-      <button id="cookieAccept" class="cookie-accept">Accept</button>
-      <button id="cookieReject" class="cookie-reject">Reject</button>
-    </div>
-  </div>
-
+  </footer>
 </body>
-
 </html>

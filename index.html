@@ -1,374 +1,328 @@
-<!--        Created by Samuel Muli    -->
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0ef">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <meta name="description"
-        content="Samuel Muli is a Mechanical Engineer, Coder and Designer. He is passionate about creating and designing things that are both functional and aesthetically pleasing.">
-    <meta name="keywords"
-        content="Samuel Muli, Muli Samuel, Mechanical Engineer, Coder, Designer, Web Developer, Programmer, Portfolio, Contact">
-    <meta name="author" content="Samuel Muli">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <link rel="icon" href="img/image.png" type="image/png">
-    <title>Samuel Muli</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Samuel Muli | Mechanical Engineer &amp; Developer</title>
+  <meta name="author" content="Samuel Muli">
+  <meta name="description" content="Explore Samuel Muli’s mechanical design, web development and automation work in Kenya. Try his free tools or get in touch about a project.">
+  <meta name="theme-color" content="#fafaf8">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Samuel Muli | Mechanical Engineer &amp; Developer">
+  <meta property="og:description" content="Mechanical design, web applications and automation from Kenya. Browse projects, try the tools or contact Samuel.">
+  <meta property="og:image" content="img/rotor-1152.webp">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Samuel Muli",
+      "jobTitle": "Mechanical Engineer and Developer",
+      "knowsAbout": ["Mechanical design", "Web development", "Software automation"],
+      "sameAs": [
+        "https://github.com/Samuel-Muli",
+        "https://www.linkedin.com/in/muli-samuel-442259344",
+        "https://x.com/Kithome_SaMu"
+      ]
+    }
+  </script>
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+  <script src="visitors.js" defer></script>
 </head>
-
 <body>
-    <!-- Visitor Notification Popup -->
-    <div class="visitor-popup" id="visitorPopup">
-        <div class="popup-content">
-            <h3><i class="fas fa-bell"></i> Welcome!</h3>
-            <p>Want to let Samuel know you stopped by? Fill in your details or just skip.</p>
-
-            <form id="visitorForm">
-                <div class="form-group">
-                    <input type="text" name="visitor_name" placeholder="Your Name (Optional)">
-                </div>
-                <div class="form-group">
-                    <input type="email" name="visitor_email" placeholder="Your Email (Optional)">
-                </div>
-                <div class="form-group">
-                    <input type="text" name="visitor_purpose" placeholder="Purpose of Visit (Optional)">
-                </div>
-                <!-- notify_me is always true when user submits (they chose to notify by clicking Notify Visit) -->
-                <input type="hidden" name="notify_me" value="on">
-                <div class="popup-buttons">
-                    <button type="submit" class="submit-btn">Notify Visit</button>
-                    <button type="button" class="skip-btn">Skip</button>
-                </div>
-            </form>
-
-            <div class="visitor-count">
-                <i class="fas fa-users"></i>
-                <span id="totalVisits">0</span> visits today
-            </div>
-        </div>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" data-section="home" aria-label="Samuel Muli, home">
+        <svg aria-hidden="true"><use href="img/icons.svg#brand"/></svg>
+      </a>
+      <nav class="navbar" id="navigation" aria-label="Main">
+        <a href="./" data-section="home" aria-current="location">Home</a>
+        <a href="portfolio" data-section="portfolio">Projects</a>
+        <a href="about" data-section="about">About</a>
+        <a href="services" data-section="services">Services</a>
+        <a class="mobile-contact" href="contact" data-section="contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button theme-toggle" id="themeToggle" aria-label="Switch theme" hidden>
+          <svg class="icon moon" aria-hidden="true"><use href="img/icons.svg#moon"/></svg>
+          <svg class="icon sun" aria-hidden="true"><use href="img/icons.svg#sun"/></svg>
+        </button>
+        <a class="button button-dark" href="contact" data-section="contact">Let’s talk <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a>
+        <button class="icon-button" id="menu-icon" aria-controls="navigation" aria-expanded="false" aria-label="Open navigation" hidden>
+          <svg class="icon" aria-hidden="true"><use href="img/icons.svg#menu"/></svg>
+        </button>
+      </div>
     </div>
-
-    <!-- Visitor Dashboard (Hidden by default, accessible from admin) -->
-    <div class="visitor-dashboard" id="visitorDashboard">
-        <div class="dashboard-header">
-            <h3><i class="fas fa-chart-line"></i> Visitor Analytics</h3>
-            <button class="close-dashboard" onclick="toggleDashboard()">×</button>
-        </div>
-        <div class="dashboard-content">
-
-            <!-- Sheet connection status -->
-            <div
-                style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem; flex-wrap:wrap; gap:1rem;">
-                <span id="sheetStatus" style="font-size:1.3rem;">⚪ Sheet not configured (localStorage only)</span>
-                <button onclick="refreshDashboard()"
-                    style="background:var(--main-color);color:#081b29;border:none;padding:0.6rem 1.4rem;border-radius:2rem;font-size:1.3rem;font-weight:600;cursor:pointer;">
-                    ↻ Refresh
-                </button>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="home" class="home" aria-labelledby="intro" tabindex="-1">
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Hello, I’m</p>
+          <h1 id="intro">Samuel Muli<span>.</span></h1>
+          <p class="role">Mechanical Engineer <span>&amp;</span> Developer</p>
+          <p class="intro-text">I design mechanical systems and build software, from 3D prototypes to web apps and automation tools.</p>
+          <div class="actions">
+            <a class="button button-primary" href="portfolio" data-section="portfolio">View projects <svg class="icon" aria-hidden="true"><use href="img/icons.svg#down"/></svg></a>
+            <a class="button button-outline" href="contact" data-section="contact">Contact me <svg class="icon" aria-hidden="true"><use href="img/icons.svg#mail"/></svg></a>
+          </div>
+          <div class="hero-meta">
+            <div class="socials">
+              <a href="https://github.com/Samuel-Muli" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#github"/></svg></a>
+              <a href="https://www.linkedin.com/in/muli-samuel-442259344" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#linkedin"/></svg></a>
+              <a href="https://x.com/Kithome_SaMu" aria-label="X"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#x"/></svg></a>
+              <a href="https://wa.me/254705244235" aria-label="WhatsApp"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#whatsapp"/></svg></a>
             </div>
-            <div id="lastSyncInfo" class="last-sync-info" style="margin-bottom:1.5rem; font-size:1.2rem; color:#888;">Never synced</div>
-
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <h4>Total Visits</h4>
-                    <div class="stat-number" id="totalVisitsCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h4>Today's Visits</h4>
-                    <div class="stat-number" id="todayVisitsCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h4>Unique Visitors</h4>
-                    <div class="stat-number" id="uniqueVisitors">0</div>
-                </div>
-                <div class="stat-card">
-                    <h4>With Details</h4>
-                    <div class="stat-number" id="detailedVisits">0</div>
-                </div>
-            </div>
-
-            <div class="visitor-list">
-                <h4>Recent Visitors</h4>
-                <div class="list-header">
-                    <span>Time</span>
-                    <span>Name</span>
-                    <span>Location</span>
-                    <span>Device</span>
-                </div>
-                <div class="list-content" id="visitorList">
-                    <div class="empty-state">No visitor data yet</div>
-                </div>
-            </div>
-
-            <button class="export-btn" onclick="exportVisitorData()">
-                <i class="fas fa-download"></i> Export Data (CSV)
-            </button>
+            <span class="location"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#pin"/></svg> Kenya <time id="localTime" aria-label="Local time in Kenya"></time></span>
+          </div>
         </div>
-    </div>
-
-    <!-- Admin Access Button (Hidden by default) -->
-    <button class="admin-access-btn" id="adminAccessBtn" onclick="showAdminAccess()">
-        <i class="fas fa-shield-alt"></i>
-    </button>
-
-    <header class=header>
-        <a href="#home" class="logo">Samuel Muli</a>
-
-        <i class="bx bx-menu" id="menu-icon"></i>
-
-        <nav class="navbar">
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#services">Services</a>
-            <a href="#portfolio">Portfolio</a>
-            <a href="#contact">Contact</a>
-            <button id="themeToggle" class="theme-toggle-nav" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
-        </nav>
-    </header>
-
-    <!-- Rest of your existing content remains the same -->
-    <section class="home" id="home">
-        <div class="home-img">
-            <img src="/img/image.png" alt="Samuel Muli" loading="lazy">
-        </div>
-        <div class="home-content">
-            <h3>Hi, It's Me</h3>
-            <h1 data-text="Samuel Muli">Samuel Muli</h1>
-            <h3>And I am <span class="typed-text"></span></h3>
-            <div class="home-sci">
-                <a href="https://wa.me/254705244235" style="--i:6"><i class="fa-brands fa-whatsapp"></i></a>
-                <a href="https://web.facebook.com/samu.muli.92" style="--i:7"><i class="fa-brands fa-facebook"></i></a>
-                <a href="https://x.com/Kithome_SaMu" style="--i:8"><i class="fa-brands fa-twitter"></i></a>
-                <a href="https://www.instagram.com/dulcet265?igsh=ZGlsM2ViMWVnZWcx" style="--i:9"><i
-                        class="fa-brands fa-instagram"></i></a>
-                <a href="https://www.linkedin.com/in/muli-samuel-442259344" style="--i:10"><i
-                        class="fa-brands fa-linkedin"></i></a>
-                <a href="https://github.com/Samuel-Muli" style="--i:11"><i class="fa-brands fa-github"></i></a>
-            </div>
-            <a href="contact" class="btn-box">Contact Me</a>
-            <!-- the button features are ok you can turn it on on your wish by uncommenting the code -->
-            <!-- <div class="btn-box"> 
-                <button popovertarget="modal">Skills</button>
-                <div id="modal" popover>
-                    <h3>My Skills</h3>
-                    <p>HTML</p>
-                    <p>CSS</p>
-                    <p>JavaScript</p>
-                    <p>Python</p>
-                    <p>C++</p>
-                    <p>SolidWorks</p>
-                    <p>AutoCAD</p>
-                    <p>Adobe Photoshop</p>
-                    <button popovertarget="modal">Close</button>
-                </div>
-            </div> -->
-        </div>
+        <figure class="assembly">
+          <svg class="draft" viewBox="0 0 600 600" aria-hidden="true" fill="none">
+            <g stroke="currentColor">
+              <circle cx="299" cy="301" r="255" stroke-dasharray="4 5"/>
+              <circle cx="299" cy="301" r="216"/>
+              <path d="M299 22v558M15 301h568M19 538 581 64" stroke-dasharray="14 5 2 5"/>
+              <path d="M36 74h16m-8-8v16m492 446h16m-8-8v16M291 46h16M44 293v16m502-8h16m-8-8v16"/>
+            </g>
+            <path stroke="var(--accent)" stroke-width="2" d="M291 556h16m-8-8v16M138 84h14m-7-7v14M534 408h14m-7-7v14"/>
+          </svg>
+          <img class="rotor" src="img/rotor-650.webp" srcset="img/rotor-650.webp 650w, img/rotor-1152.webp 1152w"
+            sizes="(max-width: 760px) min(85vw, 440px), (min-width: 1400px) 530px, 39vw"
+            width="1152" height="1152" fetchpriority="high" alt="Exploded illustration of a silver turbine impeller, bearing and orange housing">
+          <figcaption><span>Fig. 01</span> Rotor assembly</figcaption>
+        </figure>
+      </div>
     </section>
 
-    <!-- About, Services, Portfolio, Contact sections remain the same -->
-    <!-- About Section -->
-    <section class="about" id="about">
-        <div class="about-content">
-            <h2 class="heading">About <span>Me</span></h2>
-            <h3>Who am <span>I?</span></h3>
-            <p>I am a Mechanical Engineer, Coder and Designer. I am passionate about creating and designing things that
-                are both functional and aesthetically pleasing. I am also a problem solver and I enjoy working on
-                projects that challenge me to think outside the box.</p>
-            <!-- <h3>What do I <span>Do?</span></h3> -->
-            <!-- <p>I specialize in mechanical design, product development, and prototyping. I also have experience in web development, graphic design, and digital marketing. I am proficient in a variety of software tools and programming languages, and I am always looking for new opportunities to learn and grow.</p> -->
-            <a href="#services" class="btn-box">My Services</a>
+    <section class="section projects" id="portfolio" aria-labelledby="projects-heading" tabindex="-1">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Portfolio</p>
+            <h2 id="projects-heading">Selected projects<span>.</span></h2>
+          </div>
+          <div class="filters" role="group" aria-label="Filter projects" hidden>
+            <button aria-pressed="true" data-filter="all">All</button>
+            <button aria-pressed="false" data-filter="web">Web</button>
+            <button aria-pressed="false" data-filter="automation">Automation</button>
+            <button aria-pressed="false" data-filter="tools">Tools</button>
+          </div>
         </div>
-        <div class="about-img">
-            <img src="/img/image.png" alt="Samuel Muli" loading="lazy">
+        <p id="project-count" class="sr-only" role="status"></p>
+        <div class="project-grid">
+          <article class="project" data-type="automation">
+            <div class="cover bot" aria-hidden="true"><svg><use href="img/projects.svg#bot"/></svg></div>
+            <div class="project-body">
+              <p class="tech">JavaScript / Baileys</p>
+              <h3><a href="https://github.com/Samuel-Muli/Nation-Protector">WhatsApp Bot <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a></h3>
+              <p>Automates routine WhatsApp tasks with chat commands and group management tools.</p>
+            </div>
+          </article>
+          <article class="project" data-type="tools">
+            <div class="cover measure" aria-hidden="true"><svg><use href="img/projects.svg#measure"/></svg></div>
+            <div class="project-body">
+              <p class="tech">Browser tool / JavaScript</p>
+              <h3><a href="unit%20converter.html">Unit Converter <svg class="icon" aria-hidden="true"><use href="img/icons.svg#right"/></svg></a></h3>
+              <p>Converts six types of measurements as you type and keeps your recent results handy.</p>
+            </div>
+          </article>
+          <article class="project" data-type="automation">
+            <div class="cover monitor" aria-hidden="true"><svg><use href="img/projects.svg#monitor"/></svg></div>
+            <div class="project-body">
+              <p class="tech">Python / System monitor</p>
+              <h3><a href="https://github.com/Samuel-Muli/Task-Manager">Task Manager <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a></h3>
+              <p>Tracks CPU, disk and network usage in a lightweight Python utility.</p>
+            </div>
+          </article>
+          <article class="project" data-type="web">
+            <div class="cover trading" aria-hidden="true"><svg><use href="img/projects.svg#trading"/></svg></div>
+            <div class="project-body">
+              <p class="tech">React / Company website</p>
+              <h3><a href="https://lekisatradinglimited.onrender.com/">Lekisa Trading <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a></h3>
+              <p>A product catalogue and contact point for an industrial distributor in Nairobi.</p>
+              <a class="source-link" href="https://github.com/Samuel-Muli/lekisa-react">View source <svg class="icon" aria-hidden="true"><use href="img/icons.svg#github"/></svg></a>
+            </div>
+          </article>
+          <article class="project" data-type="tools">
+            <div class="cover age" aria-hidden="true"><svg><use href="img/projects.svg#age"/></svg></div>
+            <div class="project-body">
+              <p class="tech">Browser tool / JavaScript</p>
+              <h3><a href="Your%20Age.html">Age Calculator <svg class="icon" aria-hidden="true"><use href="img/icons.svg#right"/></svg></a></h3>
+              <p>Calculates your age to the millisecond and counts down to your next birthday.</p>
+            </div>
+          </article>
+          <article class="project" data-type="automation">
+            <div class="cover music" aria-hidden="true"><svg><use href="img/projects.svg#music"/></svg></div>
+            <div class="project-body">
+              <p class="tech">Python / File management</p>
+              <h3><a href="https://github.com/Samuel-Muli/MP3-duplicate-sorter">MP3 Duplicate Finder <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a></h3>
+              <p>Identifies duplicate tracks by comparing music metadata and file sizes.</p>
+            </div>
+          </article>
+          <article class="project" data-type="web">
+            <div class="cover folio" aria-hidden="true"><svg><use href="img/icons.svg#brand"/></svg></div>
+            <div class="project-body">
+              <p class="tech">HTML / CSS / JavaScript</p>
+              <h3><a href="https://github.com/Samuel-Muli/My_Website">Portfolio Website <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a></h3>
+              <p>An earlier version of my portfolio, built with native browser technologies.</p>
+            </div>
+          </article>
+          <article class="project" data-type="tools">
+            <div class="cover birthday" aria-hidden="true"><svg><use href="img/projects.svg#birthday"/></svg></div>
+            <div class="project-body">
+              <p class="tech">Desktop / Android</p>
+              <h3><a href="https://github.com/Samuel-Muli/Birthday">Birthday App <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a></h3>
+              <p>A birthday countdown that plays a surprise when the day arrives.</p>
+            </div>
+          </article>
+          <article class="project more" data-type="all">
+            <svg class="icon" aria-hidden="true"><use href="img/icons.svg#github"/></svg>
+            <h3><a href="https://github.com/Samuel-Muli">More on GitHub <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a></h3>
+            <p>Explore my other repositories and recent contributions.</p>
+          </article>
         </div>
+      </div>
     </section>
-    <!-- Services Section -->
-    <section class="services" id="services">
-        <h2 class="heading">My <span>Services</span></h2>
-
-        <div class="services-container">
-            <div class="services-box">
-                <i class="bx bx-cog"></i>
-                <h3>Mechanical Engineering</h3>
-                <p>I specialize in mechanical design, product development, and prototyping. I can help you bring your
-                    ideas to life by creating 3D models, engineering drawings, and prototypes that are functional,
-                    reliable, and cost-effective.</p>
-                <!-- <a href="#" class="btn-box">Learn More</a> -->
-            </div>
-            <div class="services-box">
-                <i class="bx bx-code-alt"></i>
-                <h3>Web Development</h3>
-                <p>I specialize in front-end and back-end web development. I can create custom websites, web
-                    applications, and e-commerce platforms that are responsive, user-friendly, and visually appealing.
-                </p>
-                <!-- <a href="#" class="btn-box">Learn More</a> -->
-            </div>
-            <div class="services-box">
-                <i class="bx bx-code"></i>
-                <h3>Programming</h3>
-                <p>I specialize in a variety of programming languages, including Python, C++, and JavaScript. I can help
-                    you develop custom software solutions, automate repetitive tasks, and analyze data to make informed
-                    decisions.</p>
-                <!-- <a href="#" class="btn-box">Learn More</a> -->
-            </div>
+    <section id="about" class="section" aria-labelledby="about-heading" tabindex="-1">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">About me</p>
+          <h2 id="about-heading">From CAD <br>to code<span>.</span></h2>
         </div>
-
+        <div class="bio">
+          <p>I’m Samuel, a mechanical engineer and developer based in Kenya. I study mechanical engineering at Machakos University.</p>
+          <p>I use AutoCAD and SolidWorks to turn sketches into parts I can prototype. When I’m working in software, I build websites and write scripts for jobs like monitoring a computer or sorting a music library.</p>
+          <a class="text-link" href="services" data-section="services">Explore my services <svg class="icon" aria-hidden="true"><use href="img/icons.svg#down"/></svg></a>
+        </div>
+      </div>
     </section>
-    <!-- Portfolio Section -->
-    <section class="portfolio" id="portfolio">
-        <div class="portfolio-box">
-            <h2 class="heading">Port<span>folio</span></h2>
-
-            <div class="wrapper">
-                <div class="portfolio-item">
-                    <img src="/img/img2.png" alt="WhatsApp Bot" loading="lazy">
-
-                    <h2>What'sApp Bot</h2>
-                    <p>A sleek JavaScript bot built using the Baileys library, designed for seamless WhatsApp
-                        automation.</p>
-                    <p><a href="https://github.com/Samuel-Muli/Nation-Protector" class="btn-box" target="_blank">View on
-                            GitHub</a></p>
-                </div>
-                <div class="portfolio-item">
-                    <img src="/img/img3.png" alt="Portfolio Website" loading="lazy">
-
-                    <h2>Portfolio Website</h2>
-                    <p>A responsive portfolio website built using HTML, CSS, and JavaScript, designed to showcase my
-                        skills and projects.</p>
-                    <p><a href="https://github.com/Samuel-Muli/My_Website" class="btn-box" target="_blank">View on
-                            GitHub</a></p>
-                </div>
-                <div class="portfolio-item">
-                    <img src="/img/img4.png" alt="Python Script" loading="lazy">
-
-                    <h2>Python Script</h2>
-                    <p>A simple python script that acts like a task manager. Though simplified only disk usage, cpu
-                        usage and network usage are monitored.</p>
-                    </p>
-                    <p><a href="https://github.com/Samuel-Muli/Task-Manager" class="btn-box" target="_blank">View on
-                            GitHub</a></p>
-                </div>
-                <div class="portfolio-item">
-                    <img src="/img/img2.png" alt="Company Website" loading="lazy">
-
-                    <h2>Company Website</h2>
-                    <p>Created Lekisa Trading Company website using react js. The site can be accessed by clicking the
-                        following link
-                    </p>
-                    <p><a href="https://lekisatradinglimited.onrender.com/" class="btn-box" target="_blank">Visit
-                            Site</a></p>
-                </div>
-                <div class="portfolio-item">
-                    <img src="/img/img3.png" alt="Age Calculator" loading="lazy">
-
-                    <h2>Age Calculator</h2>
-                    <p>Online tool that calculates your exact age in years/months/days, next birthday countdown, zodiac
-                        sign, and fun birthday facts from your birthdate.</p>
-                    <p><a href="Your Age.html" class="btn-box" target="_blank">View Project</a></p>
-                </div>
-                <div class="portfolio-item">
-                    <img src="/img/img4.png" alt="Unit Converter" loading="lazy">
-
-                    <h2>Unit Converter</h2>
-                    <p>A simple web-based unit converter that allows users to convert between different units of
-                        measurement.</p>
-                    <p><a href="unit%20converter.html" class="btn-box" target="_blank">View Project</a></p>
-                </div>
-                <div class="portfolio-item">
-                    <img src="/img/img2.png" alt="Music Duplicate Finder" loading="lazy">
-
-                    <h2>MP3 duplicate</h2>
-                    <p>A Python script that scans your music library for duplicate files based on metadata and file
-                        size, helping you free up storage space and organize your collection.</p>
-                    <p><a href="https://github.com/Samuel-Muli/MP3-duplicate-sorter" class="btn-box"
-                            target="_blank">View on GitHub</a></p>
-                </div>
-                <div class="portfolio-item">
-                    <img src="/img/img3.png" alt="Birthday App" loading="lazy">
-
-                    <h2>Birthday App</h2>
-                    <p>A desktop and android application that I customized to do count down to birthday, current age and
-                        also a suprise special play on the day.</p>
-                    <p><a href="https://github.com/Samuel-Muli/Birthday" class="btn-box" target="_blank">View on
-                            GitHub</a></p>
-                </div>
-                <div class="portfolio-item">
-                    <img src="/img/img2.png" alt="GitHub Projects" loading="lazy">
-
-                    <h2>Git Hub</h2>
-                    <p>I have different projects on GitHub that you can explore.</p>
-                    <p><a href="https://github.com/Samuel-Muli" class="btn-box" target="_blank">Check Out My
-                            Projects</a></p>
-                </div>
-            </div>
-
+    <section id="services" class="section" aria-labelledby="services-heading" tabindex="-1">
+      <div class="wrap">
+        <p class="eyebrow">Services</p>
+        <h2 id="services-heading">What I do<span>.</span></h2>
+        <div class="service-list">
+          <article>
+            <svg class="icon" aria-hidden="true"><use href="img/icons.svg#cube"/></svg>
+            <h3>Mechanical engineering</h3>
+            <p>3D models, detailed engineering drawings and prototypes to test a product’s fit and function.</p>
+            <a class="icon-button" data-section="contact" href="contact" aria-label="Ask about mechanical engineering"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a>
+          </article>
+          <article>
+            <svg class="icon" aria-hidden="true"><use href="img/icons.svg#code"/></svg>
+            <h3>Web development</h3>
+            <p>Responsive websites, e-commerce platforms and web applications, from the interface to the backend.</p>
+            <a class="icon-button" data-section="contact" href="contact" aria-label="Ask about web development"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a>
+          </article>
+          <article>
+            <svg class="icon" aria-hidden="true"><use href="img/icons.svg#terminal"/></svg>
+            <h3>Programming &amp; automation</h3>
+            <p>Custom Python, C++ and JavaScript tools for data analysis, file management and repetitive tasks.</p>
+            <a class="icon-button" data-section="contact" href="contact" aria-label="Ask about programming and automation"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a>
+          </article>
+        </div>
+      </div>
     </section>
-    <!-- contact section -->
-    <section class="contact" id="contact">
-        <h2 class="heading">Contact <span>Me</span></h2>
-
-        <!-- #12: id added for JS fetch submission; method/action kept as fallback -->
-        <form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
-            <input type="hidden" name="access_key" value="bc5139d2-b18d-46fa-85d4-4f5a11272896">
-
-            <div class="input-box">
-                <input type="text" name="from_name" placeholder="Full Name" required>
-                <input type="email" name="email" placeholder="Email" required>
-            </div>
-            <div class="input-box">
-                <input type="number" name="Phone Number" placeholder="Phone Number" required>
-                <input type="text" name="subject" placeholder="Subject" required>
-            </div>
-
-            <textarea name="message" cols="30" rows="10" placeholder="Message" required></textarea>
-
-            <!-- Honeypot Spam Protection -->
-            <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
-
-            <input type="submit" value="Send Message" class="btn-box submit-contact-btn">
-
-            <!-- #12: Inline success/error feedback -->
-            <div id="formFeedback" class="form-feedback"></div>
+    <section id="contact" class="section" aria-labelledby="contact-heading" tabindex="-1">
+      <div class="wrap split">
+        <div class="contact-copy">
+          <p class="eyebrow">Contact</p>
+          <h2 id="contact-heading">Let’s talk<span>.</span></h2>
+          <p>Tell me what you’re working on and where you could use a hand.</p>
+          <a href="https://wa.me/254705244235" class="text-link"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#whatsapp"/></svg> +254 705 244 235 <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up-right"/></svg></a>
+          <div class="socials">
+            <a href="https://github.com/Samuel-Muli" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#github"/></svg></a>
+            <a href="https://www.linkedin.com/in/muli-samuel-442259344" aria-label="LinkedIn"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#linkedin"/></svg></a>
+            <a href="https://x.com/Kithome_SaMu" aria-label="X"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#x"/></svg></a>
+            <a href="https://www.instagram.com/dulcet265" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#instagram"/></svg></a>
+            <a href="https://web.facebook.com/samu.muli.92" aria-label="Facebook"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#facebook"/></svg></a>
+          </div>
+        </div>
+        <form id="contactForm" action="https://api.web3forms.com/submit" method="post">
+          <input type="hidden" name="access_key" value="bc5139d2-b18d-46fa-85d4-4f5a11272896">
+          <div class="pair">
+            <label>Full name<input name="from_name" autocomplete="name" required maxlength="100" placeholder="Your name"></label>
+            <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+          </div>
+          <div class="pair">
+            <label>Phone <small>(optional)</small><input type="tel" name="Phone Number" autocomplete="tel" placeholder="+254" maxlength="32"></label>
+            <label>Subject<input name="subject" required maxlength="150" placeholder="Project or question"></label>
+          </div>
+          <label>Message<textarea name="message" rows="5" required maxlength="5000" placeholder="How can I help?"></textarea></label>
+          <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" aria-label="Leave empty">
+          <div class="submit-row">
+            <button class="button button-primary" type="submit"><span>Send message</span><svg class="icon" aria-hidden="true"><use href="img/icons.svg#send"/></svg></button>
+            <p role="status" id="formFeedback"></p>
+          </div>
         </form>
+      </div>
     </section>
-
-
-
-    <footer class="footer">
-        <div class="home-sci">
-            <a href="https://wa.me/254705244235" style="--i:6"><i class="fa-brands fa-whatsapp"></i></a>
-            <a href="https://web.facebook.com/samu.muli.92" style="--i:7"><i class="fa-brands fa-facebook"></i></a>
-            <a href="https://x.com/Kithome_SaMu" style="--i:8"><i class="fa-brands fa-twitter"></i></a>
-            <a href="https://www.instagram.com/dulcet265?igsh=ZGlsM2ViMWVnZWcx" style="--i:9"><i
-                    class="fa-brands fa-instagram"></i></a>
-            <a href="https://www.linkedin.com/in/muli-samuel-442259344" style="--i:10"><i
-                    class="fa-brands fa-linkedin"></i></a>
-            <a href="https://github.com/Samuel-Muli" style="--i:11"><i class="fa-brands fa-github"></i></a>
-        </div>
-        <p class="copyright">
-            &copy; 2026 Samuel Muli. All Rights Reserved.
-            <span class="visit-counter">Visits: <span id="siteVisits">0</span></span>
-        </p>
-    </footer>
-
-    <!-- #15: Cookie Consent Banner – uses class to avoid inline-style flash -->
-    <div id="cookieBanner" class="cookie-banner hidden-init" role="dialog" aria-label="Cookie consent">
-        <p>
-            🍪 This site uses <strong>localStorage</strong> to remember visitor data and your preferences.
-            No data is shared with third parties.
-            <a href="#" onclick="return false;">Learn more</a>
-        </p>
-        <div class="cookie-buttons">
-            <button id="cookieAccept" class="cookie-accept">Accept</button>
-            <button id="cookieReject" class="cookie-reject">Reject</button>
-        </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <button class="copyright" type="button">© 2026 Samuel Muli</button>
+      <span id="visitCounter" hidden><span id="siteVisits"></span> visits</span>
+      <button class="text-link" id="adminAccessBtn" hidden>Visit dashboard</button>
+      <button class="text-link" id="openVisitor" hidden>Leave a visit note</button>
+      <button class="text-link" data-privacy hidden>Privacy settings</button>
+      <a class="text-link" href="./" data-section="home">Back to top <svg class="icon" aria-hidden="true"><use href="img/icons.svg#up"/></svg></a>
     </div>
+  </footer>
 
-    <script src="script.js"></script>
-    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+  <dialog id="visitorPopup" aria-labelledby="visit-title">
+    <h2 id="visit-title">Leave a visit note</h2>
+    <p>Let me know you stopped by. All fields are optional. Your note goes to me via Web3Forms. If analytics is on, it’s also saved with your visit.</p>
+    <form id="visitorForm">
+      <label>Name<input name="visitor_name" autocomplete="name" maxlength="100"></label>
+      <label>Email<input type="email" name="visitor_email" autocomplete="email" maxlength="254"></label>
+      <label>Reason for visiting<input name="visitor_purpose" maxlength="300"></label>
+      <div class="actions">
+        <button type="submit" class="button button-primary"><span>Notify Samuel</span></button>
+        <button type="button" class="button button-outline" data-close>Close</button>
+      </div>
+      <p role="status"></p>
+    </form>
+    <p id="todayCounter" hidden><span id="totalVisits"></span> visits today</p>
+  </dialog>
+  <dialog id="localAccess" aria-labelledby="access-title">
+    <h2 id="access-title">Visit dashboard</h2>
+    <p id="access-help"></p>
+    <form id="accessForm">
+      <label>Local passphrase<input type="password" required minlength="8" maxlength="150" name="passphrase" autocomplete="current-password"></label>
+      <p role="status" data-state="error"></p>
+      <div class="actions">
+        <button class="button button-dark" type="submit">Continue</button>
+        <button class="button button-outline" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="visitorDashboard" aria-labelledby="analytics-title">
+    <div class="dialog-header">
+      <h2 id="analytics-title">Visitor analytics</h2>
+      <button class="icon-button" type="button" aria-label="Close dashboard" data-close><svg class="icon" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button>
+    </div>
+    <div class="dialog-header">
+      <p id="sheetStatus" role="status"></p>
+      <button class="text-link" id="refreshDashboard">Refresh</button>
+    </div>
+    <small id="lastSyncInfo"></small>
+    <dl class="stats-grid">
+      <div><dt>Total visits</dt><dd id="totalVisitsCount">0</dd></div>
+      <div><dt>Today</dt><dd id="todayVisitsCount">0</dd></div>
+      <div><dt>Local unique IPs</dt><dd id="uniqueVisitors">0</dd></div>
+      <div><dt>Local with details</dt><dd id="detailedVisits">0</dd></div>
+    </dl>
+    <h3>Recent visits on this browser</h3>
+    <div class="visitor-table">
+      <table>
+        <thead><tr><th>Time</th><th>Name</th><th>Location</th><th>Device</th></tr></thead>
+        <tbody id="visitorList"></tbody>
+      </table>
+    </div>
+    <button id="exportVisits" class="button button-dark">Export local CSV</button>
+  </dialog>
 </body>
-
 </html>

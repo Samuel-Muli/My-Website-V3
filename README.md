@@ -1,299 +1,92 @@
-# Samuel Muli — Portfolio Website
+# Samuel Muli’s portfolio
 
-A personal portfolio website built with vanilla HTML, CSS, and JavaScript. It showcases Samuel's skills, projects, and contact information, and includes two fully functional web tools — an Age Calculator and a Unit Converter — as well as a real-time visitor tracking system backed by Google Sheets.
+A personal site for mechanical design, web development and automation, with a live age calculator and a unit converter. It runs on plain HTML, CSS and JavaScript. There is no package install or build step.
 
----
+## Run locally
 
-## Live Site
+From the project directory, start a static web server.
 
-> Deploy to your preferred host (Netlify, Vercel, GitHub Pages, cPanel) and update links accordingly.
-
----
-
-## Table of Contents
-
-- [Project Structure](#project-structure)
-- [Pages](#pages)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Setup & Local Development](#setup--local-development)
-- [Google Sheets Visitor Tracking](#google-sheets-visitor-tracking)
-- [Deployment](#deployment)
-- [File Reference](#file-reference)
-- [Projects Showcased](#projects-showcased)
-- [Contact & Social](#contact--social)
-
----
-
-## Project Structure
-
-```
-portfolio/
-├── index.html                 # Main portfolio page
-├── Your_Age.html              # Age Calculator tool
-├── unit_converter.html        # Unit Converter tool
-├── script.js                  # Combined JS (portfolio + tracker + age calc)
-├── styles.css                 # Combined CSS (portfolio + age calculator)
-├── google-sheet-backend.js    # Google Apps Script — deploy to script.google.com
-├── GOOGLE_SHEETS_SETUP.md     # Step-by-step sheet connection guide
-├── img/
-│   ├── image.png              # Profile photo (used in home + about)
-│   ├── img2.png               # Project card image
-│   ├── img3.png               # Project card image
-│   └── img4.png               # Project card image
-└── README.md                  # This file
-```
-
----
-
-## Pages
-
-### `index.html` — Main Portfolio
-The single-page portfolio covering:
-- **Home** — Name, title (Typed.js animation), social links
-- **About** — Bio, skills summary
-- **Services** — Mechanical Engineering, Programming, Design & 3D Printing
-- **Portfolio** — 9 project cards with links
-- **Contact** — Web3forms-powered async contact form
-
-### `Your_Age.html` — Age Calculator
-Calculates a visitor's exact age down to the millisecond from their date and time of birth. Shows current age, countdown to next birthday, zodiac sign, and a fun birthday fact. Triggers a confetti birthday popup if today is the user's birthday.
-
-### `unit_converter.html` — Unit Converter
-Converts between units across 6 categories: Length, Weight, Temperature, Area, Volume, and Time. Includes a conversion history log, keyboard shortcuts, and a visible shortcuts panel toggle.
-
----
-
-## Features
-
-### Portfolio
-- Smooth scroll single-page layout
-- Typed.js animated role titles (Mechanical Engineer, Developer, Designer…)
-- Responsive mobile navigation with hamburger menu
-- Animated social links
-
-### Dark / Light Mode
-- Toggle button in the navbar (🌙 / ☀️)
-- Persisted to `localStorage` — preference survives page reload
-- Applied instantly on load (no flash of wrong theme)
-- Covers all three pages including the age calculator card colours and header gradient
-
-### Visitor Tracking
-- Popup appears 2 seconds after a new session starts
-- Auto-dismisses after **10 seconds** or on click outside the box
-- Visitor can fill in Name, Email, and Purpose then click **Notify Visit** to send Samuel an email
-- **Skip** dismisses without any notification
-- IP and location resolved via `ipapi.co` (free, no key needed)
-- All visit data stored in `localStorage` as a fallback
-- Optional Google Sheets backend for permanent cloud storage (see below)
-
-### Admin Dashboard
-- Triggered by **7 consecutive clicks** on the footer copyright text within 3 seconds
-- Clicking anywhere else on the page resets the counter
-- Shows: Total visits, Today's visits, Unique visitors, Detailed (named) visits
-- Sheet connection status (🟢 connected / 🟡 syncing / ⚪ not configured)
-- Last sync timestamp with time-ago display
-- Manual Refresh button to pull latest sheet counts
-- Export to CSV button (downloads all stored visit data)
-
-### Contact Form
-- Powered by [Web3forms](https://web3forms.com) — no backend needed
-- Submitted via `fetch()` — no page reload
-- Loading spinner during submission
-- Inline ✅ success or ❌ error message
-
-### Cookie Consent Banner
-- Appears on first visit across all three pages
-- Accept / Reject stored in `localStorage`
-- Slides out smoothly on choice
-- No flash of hidden content (uses CSS class toggle, not inline style)
-
-### Age Calculator
-- Accepts date **and time** of birth for millisecond precision
-- Real-time countdown (updates every 100ms)
-- Birthday confetti popup if today matches birth month/day
-- **Share My Age** button — copies a fun sentence to clipboard, turns green to confirm
-- If a future date is entered, the field resets to today with a red border warning (no alert box)
-- Mouse wheel + up/down buttons to adjust the date field
-
-### Unit Converter
-- 6 categories: Length, Weight, Temperature, Area, Volume, Time
-- Live conversion on input
-- Swap units button
-- Conversion history (stored in `localStorage`, deletable per entry)
-- Keyboard shortcuts: `Enter` → Convert, `Ctrl+Shift+S` → Swap, `Ctrl+Shift+C` → Clear history, `?` → Toggle shortcuts panel
-- The `?` shortcut is correctly ignored when typing in an input field
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Markup | HTML5 |
-| Styling | CSS3 with custom properties (CSS variables) |
-| Scripting | Vanilla JavaScript (ES6+) |
-| Icons | Font Awesome 6.4 (CDN), Boxicons 2.1.4 (CDN) |
-| Typed animation | Typed.js 2.1.0 (CDN) |
-| Contact form | Web3forms API |
-| IP geolocation | ipapi.co (free, no key) |
-| Visitor persistence | Browser `localStorage` + optional Google Sheets |
-| Backend (optional) | Google Apps Script (deployed as Web App) |
-| Font | Poppins (Google Fonts) |
-
-No build tools, bundlers, or frameworks — everything runs as plain static files.
-
----
-
-## Setup & Local Development
-
-### Requirements
-- Any static file server (VS Code Live Server, Python's `http.server`, etc.)
-- A modern browser (Chrome, Firefox, Edge, Safari)
-
-### Steps
-
-**1. Clone or download the project**
-```bash
-git clone https://github.com/Samuel-Muli/My-Website-V3.git
-cd My-Website-V3
-```
-
-**2. Serve locally**
-```bash
-# Python
+```sh
 python -m http.server 8000
-
-# Node (npx)
-npx serve .
-
-# VS Code
-# Install the Live Server extension, right-click index.html → Open with Live Server
 ```
 
-**3. Open in browser**
-```
-http://localhost:8000
-```
+Open [localhost:8000](http://localhost:8000/). On Windows, `py -m http.server 8000` also works. Use HTTP locally so the browser can load the calculator modules and SVG symbols.
 
-> Opening `index.html` directly as a `file://` URL may cause some fetch requests (contact form, IP lookup, Google Sheets) to fail due to browser CORS restrictions. Always use a local server.
+## Pages and links
 
----
+| Page | Entry |
+| --- | --- |
+| Home | `/` |
+| Projects | `/portfolio` |
+| About | `/about` |
+| Services | `/services` |
+| Contact | `/contact` |
+| Age calculator | [Your Age.html](Your%20Age.html) |
+| Unit converter | [unit converter.html](unit%20converter.html) |
 
-## Google Sheets Visitor Tracking
+The portfolio links use the History API, keep unrelated query parameters, and support Back and Forward. Old bookmarks such as `/#services` open the corresponding clean path. Apache serves the portfolio through `.htaccess`. The four section directories support direct visits and refreshes on static servers such as GitHub Pages. Keep them when publishing to a subdirectory.
 
-The visitor tracker works out of the box using `localStorage`. To upgrade to permanent cloud storage in a Google Sheet, follow the full guide in **`GOOGLE_SHEETS_SETUP.md`**.
+The tools retain the original filenames. Apache also supports their previous extensionless addresses. Their header links return to Projects.
 
-**Quick summary:**
-1. Create a new Google Sheet — copy the Sheet ID from the URL
-2. Open **Extensions → Apps Script** in that sheet
-3. Paste the contents of `google-sheet-backend.js`, fill in your Sheet ID and email, save
-4. Deploy as a **Web App** (Execute as: Me, Access: Anyone) — copy the Web App URL
-5. In `script.js`, paste the URL into `SHEET_CONFIG.sheetScriptUrl`
-6. Test in an incognito window — a row should appear in the sheet within seconds
+## What visitors can do
 
-**Why `text/plain`?** Google Apps Script cannot respond to the CORS OPTIONS preflight that `application/json` POST requests trigger. The fetch sends `Content-Type: text/plain` to skip the preflight entirely; the body is still valid JSON and is parsed manually on the Apps Script side.
+- Browse eight projects by category, explore the rest on GitHub and send a question about a particular service.
+- Choose a light or dark theme and use the mobile menu with a keyboard. Motion follows the device setting.
+- Calculate a live age and birthday countdown, see the zodiac sign and day of birth, and copy the result. February 29 anniversaries use February 28 in non-leap years. Birth dates stay in memory.
+- Convert length, weight, temperature, area, volume or time. The preview updates instantly. **Convert & save** keeps up to ten results in this browser. The time estimates use a 365-day year and its average month. Gallons, pints and short tons use US units. Metric tonnes are separate.
+- Send a message or leave a visit note without opting into visit tracking.
 
-**What gets logged per visit:**
-Timestamp · Date · Time · Name · Email · Purpose · IP · Location · Device · Screen Resolution · Browser · Page · Referrer · Notified · Fingerprint
+| Converter shortcut | Action |
+| --- | --- |
+| Enter in the value field | Convert and save |
+| Ctrl + Shift + S | Swap units |
+| Ctrl + Shift + C | Clear history |
+| ? outside an input | Toggle help |
 
----
+Some browsers reserve keyboard shortcuts. The visible controls work independently.
+
+## Design and source files
+
+| File | Responsibility |
+| --- | --- |
+| `index.html` | Portfolio, project cards, form and visitor dialogs |
+| `styles.css` | Shared colors, spacing, typography, controls, responsive layout and motion |
+| `theme.js` and `script.js` | Early theme selection, shared preferences, navigation, filters and Kenya time |
+| `visitors.js` | Web3Forms, opt-in visitor tracking, dashboard and CSV export |
+| `tools.css`, `age.js`, `converter.js` | Tool layout and interactions |
+| `calculations.js` | Calendar arithmetic and unit conversions |
+| `google-sheet-backend.js` | Optional Google Apps Script, deployed separately |
+| `server-log.php` | Original optional PHP logger, unused by the frontend |
+| `img/` | Responsive WebP rotor illustration, SVG artwork, monogram and icon sprite |
+| `fonts/` | Local Inter Latin subsets and SIL Open Font License |
+| `tests/` | Regression tests using Node’s built-in test runner |
+
+The rotor is an illustrative rendering. The original four PNGs are retained for compatibility and are no longer loaded. There are no runtime font, icon or animation CDNs.
+
+## Forms, privacy and dashboard
+
+The contact form posts to Web3Forms and keeps a native form action as a fallback. The visit note shares its public form key. Update the hidden `access_key` in `index.html` if the recipient changes. Use the provider’s domain restrictions where available. Never put a private mail or Sheets credential in browser code.
+
+The analytics choice is in the footer. Until a visitor allows analytics there are no automatic calls to ipapi.co or Google Sheets. Declining stops future tracking. Earlier consent that did not describe these services is requested again. See [Google Sheets setup](GOOGLE_SHEETS_SETUP.md) for deployment, data handling and compatibility.
+
+To open the dashboard, activate the footer copyright seven times in three seconds, then choose **Visit dashboard**. On first use, set a local passphrase of at least eight characters. The local lock replaces the passwords formerly visible in the JavaScript. It is a convenience for this browser. It does not encrypt browser storage or authorize access to the private sheet.
+
+Only totals and today's count can come from the sheet. Recent rows, unique IPs, detailed visits and CSV export are local to this browser. Open the private Google Sheet for records across devices.
 
 ## Deployment
 
-### Netlify (recommended)
-1. Push the project to a GitHub repository
-2. Go to [netlify.com](https://netlify.com) → **Add new site → Import from Git**
-3. Select your repo — publish directory is `/` (root)
-4. Click **Deploy site**
-5. Netlify assigns a free `*.netlify.app` URL with HTTPS automatically
+- **GitHub Pages or another static host** — publish the site at the domain root or a project subdirectory. Include the section directories, both tools, all frontend scripts, styles, fonts and images. Exclude PHP, Apps Script source, logs, tests and Git metadata from the public upload where possible.
+- **Apache or cPanel** — retain `.htaccess`, enable rewriting and configure working HTTPS. The existing cPanel handler is left intact. If using the optional PHP logger, configure a supported PHP version on the host, restrict access to the log and configure its email recipient separately. The main site does not call this script.
+- **Google Sheets** — keep the current endpoint. To enable updating a previously logged visit with a note, redeploy the updated Apps Script using the existing deployment and sheet settings.
 
-### GitHub Pages
-1. Push to a GitHub repository
-2. Go to **Settings → Pages → Source → Deploy from branch → main / (root)**
-3. Your site is live at `https://samuel-muli.github.io/My-Website-V3/`
+## Verification
 
-### cPanel / Shared Hosting
-1. Zip all files
-2. Upload via File Manager to `public_html`
-3. Extract in place
+With Node 22.12 or newer, run the dependency-free tests from the project root.
 
-### Vercel
-```bash
-npm i -g vercel
-vercel
+```sh
+node --test tests/*.mjs
 ```
-Follow the prompts — root directory, no framework preset.
 
----
+The tests check conversion factors, round trips, leap days, month boundaries, zodiac dates and the Apps Script contract using an in-memory sheet. They do not deliver mail or change a live spreadsheet.
 
-## File Reference
-
-| File | Purpose |
-|---|---|
-| `index.html` | Main portfolio page |
-| `Your_Age.html` | Age Calculator page |
-| `unit_converter.html` | Unit Converter page (self-contained HTML + CSS + JS) |
-| `script.js` | All JavaScript: visitor tracker, age calculator, dark mode, contact form, cookie banner, admin dashboard |
-| `styles.css` | All styles: portfolio, age calculator, dark mode, visitor popup, dashboard, cookie banner, share button, spinner |
-| `google-sheet-backend.js` | Google Apps Script — handles `doPost()` (log visit) and `doGet()` (return counts). Deploy at script.google.com, not on your web server |
-| `GOOGLE_SHEETS_SETUP.md` | Detailed 7-step guide to connect the sheet |
-| `img/image.png` | Profile photo |
-| `img/img2.png` | Project card placeholder image |
-| `img/img3.png` | Project card placeholder image |
-| `img/img4.png` | Project card placeholder image |
-
----
-
-## Projects Showcased
-
-| Project | Description | Link |
-|---|---|---|
-| WhatsApp Bot | JavaScript bot using the Baileys library for WhatsApp automation | [GitHub](https://github.com/Samuel-Muli/Nation-Protector) |
-| Portfolio Website | This site — responsive HTML/CSS/JS portfolio | [GitHub](https://github.com/Samuel-Muli/My-Website-V3) |
-| Python Script |A simple python script that acts like a task manager | [GitHub](https://github.com/Samuel-Muli/Task-Manager) |
-| Lekisa Trading Co. | Company website built with React.js | [Live](https://lekisatradinglimited.onrender.com/) |
-| Age Calculator | Calculates exact age to the millisecond with zodiac and birthday facts | [Live](Your_Age.html) |
-| Unit Converter | Converts between units across 6 categories with history and shortcuts | [Live](unit_converter.html) |
-| Music Duplicate Finder | Python script to detect and remove duplicate music files by metadata | [GitHub](https://github.com/Samuel-Muli/MP3-duplicate-sorter) |
-| Birthday App | Desktop/Android app for age, zodiac sign, and birthday facts | [GitHub](https://github.com/Samuel-Muli/Birthday) |
-
----
-
-## Contact & Social
-
-| Platform | Link |
-|---|---|
-| WhatsApp | [+254 705 244 235](https://wa.me/254705244235) |
-| Facebook | [samu.muli.92](https://web.facebook.com/samu.muli.92) |
-| Twitter / X | [@Kithome_SaMu](https://x.com/Kithome_SaMu) |
-| Instagram | [@dulcet265](https://www.instagram.com/dulcet265) |
-| LinkedIn | [Muli Samuel](https://www.linkedin.com/in/muli-samuel-442259344) |
-| GitHub | [Samuel-Muli](https://github.com/Samuel-Muli) |
-
----
-
-## Security Notes
-
-The following are intentional decisions for the development phase and should be addressed before the site goes fully public:
-
-- **Web3forms access key** is exposed in `script.js`. For production, proxy the form submission through a serverless function (Netlify Function, Vercel Edge, PHP backend) so the key is never in the browser.
-- **Admin dashboard password** (`samuel2024`, `admin123`) is stored in plain JS. Replace with a proper authentication mechanism or disable public admin access entirely before launch.
-- **Google Sheets Web App URL** in `SHEET_CONFIG.sheetScriptUrl` is visible in source. Add an `origin` check inside `doPost()` in the Apps Script to reject requests from unknown domains.
-- All visitor data in `localStorage` is unencrypted. For a personal portfolio tracker this is acceptable; for any sensitive use case, move to a proper backend database.
-
----
-
-## Browser Support
-
-| Browser | Status |
-|---|---|
-| Chrome 100+ | ✅ Full support |
-| Firefox 110+ | ✅ Full support |
-| Edge 100+ | ✅ Full support |
-| Safari 15+ | ✅ Full support |
-| Mobile Chrome / Safari | ✅ Responsive layout |
-
----
-
-*README for Samuel Muli Portfolio — Last updated April 2026*
+Before release, open each section directly, refresh, follow an old hash bookmark, and use Back and Forward. Verify the phone menu, keyboard focus, project filters, theme persistence, form errors, privacy choices and both tools. Test a real delivery only with an intended recipient and a designated test sheet.
