@@ -44,6 +44,7 @@
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
+  <script src="visit-log.js" defer></script>
   <script src="visitors.js" defer></script>
 </head>
 <body>
@@ -78,7 +79,13 @@
         <div class="hero-copy">
           <p class="eyebrow">Hello, I’m</p>
           <h1 id="intro">Samuel Muli<span>.</span></h1>
-          <p class="role">Mechanical Engineer <span>&amp;</span> Developer</p>
+          <p class="role">
+            <span class="role-static">Mechanical Engineer <span>&amp;</span> Developer</span>
+            <span class="typed-text" aria-hidden="true" hidden></span>
+            <button type="button" class="typing-control" aria-label="Pause typing" hidden>
+              <svg class="icon" aria-hidden="true"><use href="img/icons.svg#pause"/></svg>
+            </button>
+          </p>
           <p class="intro-text">I design mechanical systems and build software, from 3D prototypes to web apps and automation tools.</p>
           <div class="actions">
             <a class="button button-primary" href="portfolio" data-section="portfolio">View projects <svg class="icon" aria-hidden="true"><use href="img/icons.svg#down"/></svg></a>
@@ -278,7 +285,7 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <button class="copyright" type="button">© 2026 Samuel Muli</button>
-      <span id="visitCounter" hidden><span id="siteVisits"></span> visits</span>
+      <span id="visitCounter" hidden><span id="siteVisits"></span> <span id="visitLabel">visits</span></span>
       <button class="text-link" id="adminAccessBtn" hidden>Visit dashboard</button>
       <button class="text-link" id="openVisitor" hidden>Leave a visit note</button>
       <button class="text-link" data-privacy hidden>Privacy settings</button>
@@ -286,9 +293,21 @@
     </div>
   </footer>
 
+  <aside class="welcome" id="welcomePopup" aria-label="Welcome" hidden>
+    <span class="welcome-icon" aria-hidden="true"><svg class="icon"><use href="img/icons.svg#wave"/></svg></span>
+    <div>
+      <div aria-live="polite">
+        <h2><span lang="sw">Karibu</span>!</h2>
+        <p>I’m Samuel. Thanks for stopping by my portfolio.</p>
+      </div>
+      <button type="button" class="text-link" id="welcomeNote">Leave a note <svg class="icon" aria-hidden="true"><use href="img/icons.svg#right"/></svg></button>
+    </div>
+    <button type="button" class="welcome-close" aria-label="Close welcome message"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button>
+  </aside>
+
   <dialog id="visitorPopup" aria-labelledby="visit-title">
     <h2 id="visit-title">Leave a visit note</h2>
-    <p>Let me know you stopped by. All fields are optional. Your note goes to me via Web3Forms. If analytics is on, it’s also saved with your visit.</p>
+    <p>Let me know you stopped by. All fields are optional. Your note goes to me via Web3Forms. If you allow extra visit details, I can also save your note with your visit in Google Sheets.</p>
     <form id="visitorForm">
       <label>Name<input name="visitor_name" autocomplete="name" maxlength="100"></label>
       <label>Email<input type="email" name="visitor_email" autocomplete="email" maxlength="254"></label>
@@ -299,7 +318,7 @@
       </div>
       <p role="status"></p>
     </form>
-    <p id="todayCounter" hidden><span id="totalVisits"></span> visits today</p>
+    <p id="todayCounter" hidden><span id="totalVisits"></span> <span id="todayLabel">visits</span> today</p>
   </dialog>
   <dialog id="localAccess" aria-labelledby="access-title">
     <h2 id="access-title">Visit dashboard</h2>

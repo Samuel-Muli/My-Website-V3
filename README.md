@@ -41,10 +41,12 @@ After deployment, paste a clean address into a WhatsApp draft and check the card
 ## What visitors can do
 
 - Browse eight projects by category, explore the rest on GitHub and send a question about a particular service.
+- See a short “Karibu!” greeting on the first portfolio visit in a tab. Close it by scrolling, pressing Escape, choosing the close button or tapping outside. The greeting disappears automatically and **Leave a note** opens the optional form.
+- Pause or resume the five rotating job titles. Reduced motion shows a static introduction.
 - Choose a light or dark theme and use the mobile menu with a keyboard. Motion follows the device setting.
 - Calculate a live age and birthday countdown, see the zodiac sign and day of birth, and copy the result. February 29 anniversaries use February 28 in non-leap years. Birth dates stay in memory.
 - Convert length, weight, temperature, area, volume or time. The preview updates instantly. **Convert & save** keeps up to ten results in this browser. The time estimates use a 365-day year and its average month. Gallons, pints and short tons use US units. Metric tonnes are separate.
-- Send a message or leave a visit note without opting into visit tracking.
+- Send a message or leave a visit note without sharing extra visit details.
 
 | Converter shortcut | Action |
 | --- | --- |
@@ -61,8 +63,9 @@ Some browsers reserve keyboard shortcuts. The visible controls work independentl
 | --- | --- |
 | `index.html` | Portfolio, project cards, form and visitor dialogs |
 | `styles.css` | Shared colors, spacing, typography, controls, responsive layout and motion |
-| `theme.js` and `script.js` | Early theme selection, shared preferences, navigation, filters and Kenya time |
-| `visitors.js` | Web3Forms, opt-in visitor tracking, dashboard and CSV export |
+| `theme.js` and `script.js` | Theme, privacy, typing, welcome message, navigation, filters and Kenya time |
+| `visit-log.js` | Session counting, optional visit details and Google Sheets requests on all three pages |
+| `visitors.js` | Portfolio Web3Forms submissions, dashboard and CSV export |
 | `tools.css`, `age.js`, `converter.js` | Tool layout and interactions |
 | `calculations.js` | Calendar arithmetic and unit conversions |
 | `google-sheet-backend.js` | Optional Google Apps Script, deployed separately |
@@ -77,7 +80,7 @@ The rotor is an illustrative rendering. The original four PNGs are retained for 
 
 The contact form posts to Web3Forms and keeps a native form action as a fallback. The visit note shares its public form key. Update the hidden `access_key` in `index.html` if the recipient changes. Use the provider’s domain restrictions where available. Never put a private mail or Sheets credential in browser code.
 
-The analytics choice is in the footer. Until a visitor allows analytics there are no automatic calls to ipapi.co or Google Sheets. Declining stops future tracking. Earlier consent that did not describe these services is requested again. See [Google Sheets setup](GOOGLE_SHEETS_SETUP.md) for deployment, data handling and compatibility.
+A new tab session on the portfolio or either tool sends one basic visit to the existing Google Sheets endpoint immediately. The record includes a random session ID, date and time, entry URL without query or fragment, and mobile or desktop category. Refreshing, following a section link or switching tools in that tab keeps the same visit. Calculator values stay on the device. Only visitors who allow extra details on the portfolio trigger an IP and location lookup. The footer has a **Privacy settings** control. See [Google Sheets setup](GOOGLE_SHEETS_SETUP.md) for deployment, data handling and compatibility.
 
 To open the dashboard, activate the footer copyright seven times in three seconds, then choose **Visit dashboard**. On first use, set a local passphrase of at least eight characters. The local lock replaces the passwords formerly visible in the JavaScript. It is a convenience for this browser. It does not encrypt browser storage or authorize access to the private sheet.
 
@@ -87,7 +90,7 @@ Only totals and today's count can come from the sheet. Recent rows, unique IPs, 
 
 - **GitHub Pages or another static host** — publish the site at the domain root or a project subdirectory. Include the section directories, both tool directories, legacy redirects, all frontend scripts, styles, fonts and images. Exclude PHP, Apps Script source, logs, tests and Git metadata from the public upload where possible.
 - **Apache or cPanel** — retain `.htaccess`, enable rewriting and configure working HTTPS. The existing cPanel handler is left intact. If using the optional PHP logger, configure a supported PHP version on the host, restrict access to the log and configure its email recipient separately. The main site does not call this script.
-- **Google Sheets** — keep the current endpoint. To enable updating a previously logged visit with a note, redeploy the updated Apps Script using the existing deployment and sheet settings.
+- **Google Sheets** — keep the current endpoint. Older deployments can accept basic visits. To add optional details and notes to existing rows, redeploy the updated Apps Script using the existing deployment and sheet settings.
 
 ## Verification
 
@@ -97,6 +100,6 @@ With Node 22.12 or newer, run the dependency-free tests from the project root.
 node --test tests/*.mjs
 ```
 
-The tests check conversion factors, round trips, leap days, month boundaries, zodiac dates, static sharing tags, local paths, legacy redirects and the Apps Script contract using an in-memory sheet. They do not deliver mail or change a live spreadsheet.
+The tests check conversion factors, round trips, leap days, month boundaries, zodiac dates, static sharing tags, local paths, legacy redirects, visit deduplication, offline recovery, optional details and the Apps Script contract using an in-memory sheet. They do not deliver mail or change a live spreadsheet.
 
 Before release, open each section directly, refresh, follow an old hash bookmark, and use Back and Forward. Verify the phone menu, keyboard focus, project filters, theme persistence, form errors, privacy choices and both tools. Test a real delivery only with an intended recipient and a designated test sheet.
