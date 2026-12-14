@@ -46,7 +46,7 @@ const site = (() => {
     event.target.closest('[data-close]')?.closest('dialog')?.close();
   });
 
-  // Earlier versions said data stayed on the device. Ask again before sharing it.
+  // The optional permission only covers extra details on the portfolio.
   const consentKey = 'portfolioAnalyticsV2';
   const consent = () => read(consentKey) || (read('cookieConsent') === 'rejected' ? 'rejected' : null);
   const privacy = document.createElement('dialog');
@@ -54,12 +54,13 @@ const site = (() => {
   privacy.innerHTML = `
     <h2 id="privacy-title">Privacy settings</h2>
     <p>Your theme, privacy choice and conversion history stay in this browser. The age calculator never sends your birth date.</p>
-    <p>Optional analytics uses ipapi.co for approximate location and stores your IP, location, visit time, device information, page and referring site in this browser and Google Sheets. It runs only on the portfolio.</p>
-    <p>Contact messages and visit notes go to Web3Forms when you submit them. With analytics on, a visit note may also appear in Google Sheets.</p>
+    <p>Each tab session counts once in Google Sheets. The site records the time, entry page, mobile or desktop category and a random visit ID. Calculator inputs and URL parameters stay private.</p>
+    <p>On the portfolio, you can also share your IP address, approximate location through ipapi.co, screen size, browser and referring site. These details are saved in this browser and can be added to the same row in Google Sheets.</p>
+    <p>Contact messages and visit notes go to Web3Forms when you submit them. If you allow extra details, I can also attach your visit note to that row.</p>
     <p id="privacy-status"></p>
     <div class="actions">
-      <button class="button button-dark" data-choice="accepted">Allow analytics</button>
-      <button class="button button-outline" data-choice="rejected">Decline</button>
+      <button class="button button-dark" data-choice="accepted">Allow extra details</button>
+      <button class="button button-outline" data-choice="rejected">Basic only</button>
       <button class="text-link" data-close>Close</button>
     </div>`;
   document.body.append(privacy);
@@ -70,19 +71,19 @@ const site = (() => {
   banner.setAttribute('aria-label', 'Optional analytics');
   banner.innerHTML = `
     <div class="wrap">
-      <p>Allow optional visit and location analytics on the portfolio? <button class="text-link" data-privacy>Details</button></p>
+      <p>Visits are counted in Google Sheets. Share extra details, including your approximate location? <button class="text-link" data-privacy>Details</button></p>
       <div class="actions">
-        <button class="button button-outline" id="cookieReject" data-choice="rejected">Decline</button>
-        <button class="button button-dark" id="cookieAccept" data-choice="accepted">Allow analytics</button>
+        <button class="button button-outline" id="cookieReject" data-choice="rejected">Basic only</button>
+        <button class="button button-dark" id="cookieAccept" data-choice="accepted">Allow extra details</button>
       </div>
     </div>`;
-  banner.hidden = !!consent();
+  banner.hidden = !!consent() || !document.getElementById('home');
   document.querySelector('.footer').before(banner);
   document.querySelectorAll('[data-privacy]').forEach(button => {
     button.hidden = false;
     button.addEventListener('click', () => {
       document.getElementById('privacy-status').textContent = consent() === 'accepted'
-        ? 'Analytics is on. Decline to stop future collection.' : 'Analytics is off.';
+        ? 'Extra details are on.' : 'Only basic visits are counted.';
       privacy.showModal();
     });
   });
@@ -240,4 +241,119 @@ function setupPortfolio() {
   }
   tick();
 }
-if (document.getElementById('home')) setupPortfolio();
+
+// One stable phrase for assistive technology, and a visual typewriter for the hero.
+function setupTyping() {
+  const role = document.querySelector('.role');
+  const fallback = role.querySelector('.role-static');
+  const typed = role.querySelector('.typed-text');
+  const button = role.querySelector('button');
+  const roles = ['Mechanical Engineer.', 'Website Developer.', 'Designer.', 'Freelancer.', 'Coder.'];
+  let index = 0;
+  let length = 0;
+  let deleting = false;
+  let paused = false;
+  let visible = true;
+  let timer;
+
+  function type() {
+    const word = roles[index];
+    length += deleting ? -1 : 1;
+    typed.textContent = word.slice(0, length);
+    let delay = deleting ? 70 : 80;
+    if (length === word.length) {
+      deleting = true;
+      delay = 1200;
+    } else if (length === 0) {
+      deleting = false;
+      index = (index + 1) % roles.length;
+      delay = 220;
+    }
+    timer = setTimeout(type, delay);
+  }
+
+  function update() {
+    clearTimeout(timer);
+    const reduced = site.reduced.matches;
+    fallback.classList.toggle('sr-only', !reduced);
+    typed.hidden = button.hidden = reduced;
+    button.title = paused ? 'Resume typing' : 'Pause typing';
+    button.setAttribute('aria-label', button.title);
+    button.querySelector('use').setAttribute('href', 'img/icons.svg#' + (paused ? 'play' : 'pause'));
+    const running = !paused && !reduced && !document.hidden && visible;
+    role.classList.toggle('is-typing', running);
+    if (running) timer = setTimeout(type, 80);
+  }
+
+  button.addEventListener('click', () => {
+    paused = !paused;
+    if (paused) {
+      typed.textContent = roles[index];
+      length = roles[index].length;
+      deleting = true;
+    }
+    update();
+  });
+  site.reduced.addEventListener('change', update);
+  document.addEventListener('visibilitychange', update);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }).observe(role);
+  }
+  update();
+}
+
+// This greeting never blocks the page or controls whether a visit is counted.
+function setupWelcome() {
+  const key = 'portfolioWelcomed';
+  if (site.read(key, 'sessionStorage')) return;
+  const welcome = document.getElementById('welcomePopup');
+  const close = welcome.querySelector('.welcome-close');
+  let timer;
+
+  function dismiss() {
+    clearTimeout(timer);
+    welcome.hidden = true;
+    document.removeEventListener('keydown', escape);
+    document.removeEventListener('pointerdown', outside);
+    window.removeEventListener('scroll', dismiss);
+  }
+  function escape(event) {
+    if (event.key === 'Escape') dismiss();
+  }
+  function outside(event) {
+    if (!welcome.contains(event.target)) dismiss();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!welcome.matches(':hover, :focus-within')) timer = setTimeout(dismiss, 10000);
+  }
+  close.addEventListener('click', dismiss);
+  document.getElementById('welcomeNote').addEventListener('click', () => {
+    dismiss();
+    document.getElementById('openVisitor').click();
+  });
+  welcome.addEventListener('pointerenter', () => clearTimeout(timer));
+  welcome.addEventListener('pointerleave', schedule);
+  welcome.addEventListener('focusin', () => clearTimeout(timer));
+  welcome.addEventListener('focusout', event => {
+    if (!welcome.contains(event.relatedTarget)) dismiss();
+  });
+  timer = setTimeout(() => {
+    if (document.querySelector('dialog[open], .navbar.is-open, input:focus, textarea:focus')) return;
+    site.write(key, '1', 'sessionStorage');
+    welcome.hidden = false;
+    document.addEventListener('keydown', escape);
+    document.addEventListener('pointerdown', outside);
+    window.addEventListener('scroll', dismiss, { passive: true });
+    schedule();
+  }, 900);
+}
+
+if (document.getElementById('home')) {
+  setupPortfolio();
+  setupTyping();
+  setupWelcome();
+}

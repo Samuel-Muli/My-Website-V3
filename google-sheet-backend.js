@@ -10,7 +10,7 @@
  *  5. Click Deploy → New Deployment → Web App
  *     - Execute as: Me
  *     - Who has access: Anyone
- *  6. Copy the Web App URL into visitors.js → SHEET_CONFIG.sheetScriptUrl
+ *  6. Copy the Web App URL into visit-log.js → SHEET_CONFIG.sheetScriptUrl
  *
  * TO TEST WITHOUT A BROWSER:
  *  Select the function "testDoPost" from the dropdown next to Run, then click Run.
@@ -27,7 +27,7 @@ var SHEET_NAME  = 'Visitors';
 var ADMIN_EMAIL = 'ADMIN_EMAIL_HERE';
 
 // The existing 15 columns stay in place. Column 16 holds a per-session ID so
-// later visit notes can update one row without counting a visit twice.
+// optional details and notes can update one row without counting a visit twice.
 function textCell(value) {
   var text = String(value || '').slice(0, 1500);
   return /^\s*[-+=@]/.test(text) ? "'" + text : text;
@@ -43,7 +43,7 @@ function counts(sheet) {
     var date = new Date(rows[i][0]);
     if (!isNaN(date.getTime()) && Utilities.formatDate(date, zone, 'yyyy-MM-dd') === today) matches++;
   }
-  return { total: total, today: matches, supportsUpdate: true };
+  return { total: total, today: matches, supportsUpdate: true, supportsDetails: true };
 }
 
 function doPost(e) {
@@ -68,8 +68,16 @@ function doPost(e) {
       .createTextFinder(id).matchEntireCell(true).findNext();
     var emailRequested = notify;
     if (match) {
+      var row = match.getRow();
+      if (data.includeDetails === true) {
+        // Preserve the original landing page, timestamp, note and visit ID.
+        sheet.getRange(row, 7, 1, 2).setValues([[textCell(data.ip), textCell(data.location)]]);
+        sheet.getRange(row, 10, 1, 2).setValues([[
+          textCell(data.screenResolution), extractBrowser(String(data.userAgent || ''))
+        ]]);
+        sheet.getRange(row, 13).setValue(textCell(data.referrer));
+      }
       if (notify) {
-        var row = match.getRow();
         emailRequested = sheet.getRange(row, 14).getValue() !== 'Yes';
         sheet.getRange(row, 4, 1, 3).setValues([details]);
         sheet.getRange(row, 14).setValue('Yes');
