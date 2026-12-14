@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse">
+      <path d="M0 21V0H21" fill="none" stroke="#fff" stroke-opacity=".15"/>
+    </pattern>
+    <pattern id="ticks" width="20" height="80" patternUnits="userSpaceOnUse">
+      <path stroke="#fff" d="M.5 0v24m5-24v12m5-12v16m5-16v12"/>
+    </pattern>
+    <linearGradient id="lime" x2="1" y2="1">
+      <stop stop-color="#d1ffd9"/><stop offset="1" stop-color="#4ae79c"/>
+    </linearGradient>
+  </defs>
+  <symbol id="bot" viewBox="0 0 400 216" preserveAspectRatio="xMidYMid slice">
+    <g fill="none" stroke="#d7ffda" stroke-opacity=".13">
+      <circle cx="200" cy="108" r="92"/><circle cx="200" cy="108" r="125"/><circle cx="200" cy="108" r="158"/>
+    </g>
+    <g transform="translate(201,106) rotate(-9)">
+      <path fill="#011c16" opacity=".36" d="M-60-38h120v95h-77l-40 24Z"/>
+      <path fill="url(#lime)" d="M-44-53H44Q72-53 72-25V16Q72 44 44 44H-14L-53 68V43Q-72 39-72 16V-25Q-72-53-44-53"/>
+      <path d="M-38-9v10M-21-9v10" stroke="#113a2e" stroke-width="9" stroke-linecap="round"/>
+      <rect x="6" y="-4" width="82" height="55" rx="18" fill="#f5fff8"/>
+      <path d="M31 15l-9 9 9 9m28-18 9 9-9 9M49 12l-8 24" stroke="#113a2e" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="measure" viewBox="0 0 400 216" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="216" fill="url(#grid)"/>
+    <g transform="translate(68 155) rotate(-23)" fill="none" stroke="#fff" stroke-width="1.4">
+      <rect y="9" width="272" height="62" rx="6" fill="#11299c" opacity=".55" stroke="none"/>
+      <rect width="272" height="62" rx="6" fill="#688aff"/>
+      <rect x="10" width="251" height="54" fill="url(#ticks)" stroke="none"/>
+      <circle cx="246" cy="38" r="8" fill="#3257dd"/>
+      <path d="M0-10v-37m272 37v-37M3-31h266M13-36 2-31l11 5m246-10 11 5-11 5"/>
+      <path stroke-width="2" d="M63 98H207M74 91l-11 7 11 7m122-14 11 7-11 7"/>
+    </g>
+  </symbol>
+  <symbol id="monitor" viewBox="0 0 400 216" preserveAspectRatio="xMidYMid slice">
+    <rect x="63" y="40" width="274" height="150" rx="12" fill="#000" opacity=".38"/>
+    <rect x="63" y="32" width="274" height="150" rx="12" stroke="#505154" fill="#202123"/>
+    <path d="M63 60h274" stroke="#505154"/>
+    <path d="M80 46h.5M92 46h.5M104 46h.5" stroke="#939397" stroke-width="6" stroke-linecap="round"/>
+    <path d="M84 86h231M84 112h231M84 138h231M84 164h231" stroke="#393b40" stroke-dasharray="4 3"/>
+    <path d="M84 122h30l14-18 19 25 16-13 13-38 22 76 13-43 20-11 17 25 16-40 13 30 38-1" fill="none" stroke="#ff7840" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M84 147h46l16 11 30-16 26 18 37-23 18 13 28-12 30 4" fill="none" stroke="#eae9ea" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="trading" viewBox="0 0 400 216" preserveAspectRatio="xMidYMid slice">
+    <path d="M0 144 400 0v40L0 184Z" fill="#fff" opacity=".15"/>
+    <path d="m132 65 68-36 69 36v80l-69 41-68-41Z" fill="#42342b"/>
+    <path d="m132 65 68-36 69 36-69 38Z" fill="#fff4dd"/>
+    <path d="m200 103 69-38v80l-69 41Z" fill="#93531e"/>
+    <path d="m166 47 69 37v24" stroke="#cba262" stroke-width="15" fill="none"/>
+    <path d="m148 92 30 16m-30-4 19 10" stroke="#fff" stroke-width="4"/>
+  </symbol>
+  <symbol id="age" viewBox="0 0 400 216" preserveAspectRatio="xMidYMid slice">
+    <g transform="translate(200,108) rotate(9)">
+      <rect x="-69" y="-57" width="138" height="131" rx="19" fill="#a32f11"/>
+      <rect x="-69" y="-63" width="138" height="126" rx="19" fill="#fff3df"/>
+      <path stroke="#ff8648" stroke-width="2" d="M-69-27H69"/>
+      <path d="M-39-73v24M39-73v24" stroke="#2b2426" stroke-width="10" stroke-linecap="round"/>
+      <circle cy="17" r="33" stroke="#fa5719" stroke-width="6" fill="none"/>
+      <path d="M0-2v19l15 7" stroke="#2b2426" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="music" viewBox="0 0 400 216" preserveAspectRatio="xMidYMid slice">
+    <g transform="translate(200,108)" fill="none" stroke="#a299ff">
+      <circle r="94" opacity=".4"/><circle r="107" opacity=".25"/><circle r="120" opacity=".2"/>
+      <circle r="76" fill="#171029" stroke-width="4"/>
+      <circle r="57" opacity=".25" stroke-width="27" stroke-dasharray="1.4 3"/>
+      <circle r="30" fill="#ccabff" stroke="none"/><circle r="6" fill="#171029"/>
+      <path d="M-140-6v12m14-23v34m14-42v50m14-34v18m14-13v8M140-6v12m-14-23v34m-14-42v50m-14-34v18m-14-13v8" stroke-linecap="round" stroke-width="5"/>
+    </g>
+  </symbol>
+  <symbol id="birthday" viewBox="0 0 400 216" preserveAspectRatio="xMidYMid slice">
+    <g transform="translate(200,114) rotate(-9)">
+      <rect x="-65" y="-28" width="130" height="95" rx="7" fill="#92254e"/>
+      <rect x="-73" y="-40" width="146" height="30" rx="5" fill="#be345c"/>
+      <path d="M0-40V67" stroke="#ffdfa9" stroke-width="21"/>
+      <path d="M0-39C-18-108-96-49 0-39 95-49 18-108 0-39Z" fill="none" stroke="#ffdfa9" stroke-width="11"/>
+    </g>
+    <path d="m102 69-12-12m18 83-21 10m199-95 11-16m-4 85 13 7" stroke="#fff2ea" stroke-width="6"/>
+  </symbol>
+</svg>

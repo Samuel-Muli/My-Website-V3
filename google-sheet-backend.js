@@ -10,7 +10,7 @@
  *  5. Click Deploy → New Deployment → Web App
  *     - Execute as: Me
  *     - Who has access: Anyone
- *  6. Copy the Web App URL into script.js → SHEET_CONFIG.sheetScriptUrl
+ *  6. Copy the Web App URL into visitors.js → SHEET_CONFIG.sheetScriptUrl
  *
  * TO TEST WITHOUT A BROWSER:
  *  Select the function "testDoPost" from the dropdown next to Run, then click Run.
@@ -26,84 +26,89 @@ var SHEET_ID    = 'YOUR_SHEET_ID_HERE';
 var SHEET_NAME  = 'Visitors';
 var ADMIN_EMAIL = 'ADMIN_EMAIL_HERE';
 
-/* ─── POST: Log a visit ─────────────────────────────────────────── */
+// The existing 15 columns stay in place. Column 16 holds a per-session ID so
+// later visit notes can update one row without counting a visit twice.
+function textCell(value) {
+  var text = String(value || '').slice(0, 1500);
+  return /^\s*[-+=@]/.test(text) ? "'" + text : text;
+}
+
+function counts(sheet) {
+  var total = Math.max(0, sheet.getLastRow() - 1);
+  var zone = Session.getScriptTimeZone();
+  var today = Utilities.formatDate(new Date(), zone, 'yyyy-MM-dd');
+  var rows = total ? sheet.getRange(2, 1, total, 1).getValues() : [];
+  var matches = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var date = new Date(rows[i][0]);
+    if (!isNaN(date.getTime()) && Utilities.formatDate(date, zone, 'yyyy-MM-dd') === today) matches++;
+  }
+  return { total: total, today: matches, supportsUpdate: true };
+}
 
 function doPost(e) {
+  var lock = LockService.getScriptLock();
   try {
-    // Guard: if called manually from the editor, e or e.postData won't exist.
-    // In that case, redirect to the test function so the editor run is useful.
-    if (!e || !e.postData || !e.postData.contents) {
-      return jsonResponse({ success: false, error: 'No POST data. Use testDoPost() to test from the editor.' });
+    if (!e || !e.postData || !e.postData.contents || e.postData.contents.length > 24000) {
+      return jsonResponse({ success: false, error: 'Missing or oversized data.' });
     }
-
-    // Body is sent as text/plain to avoid CORS preflight — parse it as JSON here
     var data = JSON.parse(e.postData.contents);
-
-    // Honeypot check — reject bots that filled hidden field
-    if (data.botcheck) {
-      return jsonResponse({ success: false, error: 'Bot detected' });
+    if (!data || typeof data !== 'object' || Array.isArray(data) || data.botcheck) {
+      return jsonResponse({ success: false, error: 'Invalid submission.' });
     }
 
+    var id = typeof data.visitId === 'string' && /^[0-9a-f]{32}$/.test(data.visitId) ? data.visitId : '';
+    var details = [data.name || data.visitor_name, data.email || data.visitor_email,
+      data.purpose || data.visitor_purpose].map(textCell);
+    var notify = data.notify_me === true || data.notify_me === 'on';
+    lock.waitLock(10000);
     var sheet = getOrCreateSheet();
-
-    var rowData = [
-      new Date().toISOString(),
-      data.date      || new Date().toLocaleDateString(),
-      data.time      || new Date().toLocaleTimeString(),
-      data.name      || data.visitor_name    || '',
-      data.email     || data.visitor_email   || '',
-      data.purpose   || data.visitor_purpose || '',
-      data.ip        || '',
-      data.location  || '',
-      data.isMobile  ? 'Mobile' : 'Desktop',
-      data.screenResolution || '',
-      extractBrowser(data.userAgent || ''),
-      data.page      || '',
-      data.referrer  || '',
-      data.notify_me ? 'Yes' : 'No',
-      data.fingerprint || '',
-    ];
-
-    sheet.appendRow(rowData);
-
-    var total = sheet.getLastRow() - 1; // subtract header row
-
-    // Send email notification to admin only if configured
-    if (ADMIN_EMAIL && ADMIN_EMAIL !== 'ADMIN_EMAIL_HERE') {
-      sendAdminEmail(data, total);
+    var last = sheet.getLastRow();
+    var match = id && last > 1 && sheet.getRange(2, 16, last - 1, 1)
+      .createTextFinder(id).matchEntireCell(true).findNext();
+    var emailRequested = notify;
+    if (match) {
+      if (notify) {
+        var row = match.getRow();
+        emailRequested = sheet.getRange(row, 14).getValue() !== 'Yes';
+        sheet.getRange(row, 4, 1, 3).setValues([details]);
+        sheet.getRange(row, 14).setValue('Yes');
+      }
+    } else {
+      sheet.appendRow([
+        new Date().toISOString(),
+        textCell(data.date || new Date().toLocaleDateString()),
+        textCell(data.time || new Date().toLocaleTimeString()),
+        details[0], details[1], details[2], textCell(data.ip), textCell(data.location),
+        data.isMobile ? 'Mobile' : 'Desktop', textCell(data.screenResolution),
+        extractBrowser(String(data.userAgent || '')), textCell(data.page), textCell(data.referrer),
+        notify ? 'Yes' : 'No', textCell(data.fingerprint), id
+      ]);
     }
-
-    return jsonResponse({
-      success: true,
-      message: 'Visit logged',
-      total:   total,
-    });
-
+    SpreadsheetApp.flush();
+    lock.releaseLock();
+    var result = counts(sheet);
+    result.success = true;
+    result.message = 'Visit logged';
+    if (emailRequested && ADMIN_EMAIL && ADMIN_EMAIL !== 'ADMIN_EMAIL_HERE') {
+      sendAdminEmail(data, result.total);
+    }
+    return jsonResponse(result);
   } catch (err) {
-    Logger.log('doPost error: ' + err.toString());
-    return jsonResponse({ success: false, error: err.toString() });
+    Logger.log('doPost error: ' + err);
+    return jsonResponse({ success: false, error: 'Could not record visit.' });
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
   }
 }
 
-/* ─── GET: Return visit counts ──────────────────────────────────── */
-
-function doGet(e) {
+// Public reads return aggregate counts only.
+function doGet() {
   try {
-    var sheet  = getOrCreateSheet();
-    var total  = Math.max(0, sheet.getLastRow() - 1);
-    var today  = new Date().toLocaleDateString();
-    var data   = sheet.getDataRange().getValues();
-    var todayCount = 0;
-
-    for (var i = 1; i < data.length; i++) {
-      if (data[i][1] === today) todayCount++;
-    }
-
-    return jsonResponse({ total: total, today: todayCount });
-
+    return jsonResponse(counts(getOrCreateSheet()));
   } catch (err) {
-    Logger.log('doGet error: ' + err.toString());
-    return jsonResponse({ total: 0, today: 0, error: err.toString() });
+    Logger.log('doGet error: ' + err);
+    return jsonResponse({ total: 0, today: 0, error: 'Could not load counts.' });
   }
 }
 
@@ -114,7 +119,7 @@ function doGet(e) {
  *  2. Select "testDoPost"
  *  3. Click Run
  *  4. Check your Google Sheet for a new row labelled "Test Visitor"
- *  5. Check your email for a test notification (if ADMIN_EMAIL is set)
+ *  5. This test does not send a notification (notify_me is false).
  */
 
 function testDoPost() {
@@ -156,11 +161,14 @@ function getOrCreateSheet() {
     sheet.appendRow([
       'Timestamp', 'Date', 'Time', 'Name', 'Email', 'Purpose',
       'IP', 'Location', 'Device', 'Resolution', 'Browser',
-      'Page', 'Referrer', 'Notified', 'Fingerprint',
+      'Page', 'Referrer', 'Notified', 'Fingerprint', 'Visit ID',
     ]);
     // Freeze and bold the header
     sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, 15).setFontWeight('bold');
+    sheet.getRange(1, 1, 1, 16).setFontWeight('bold');
+  } else if (sheet.getLastColumn() === 15) {
+    if (sheet.getMaxColumns() < 16) sheet.insertColumnAfter(15);
+    sheet.getRange(1, 16).setValue('Visit ID').setFontWeight('bold');
   }
 
   return sheet;

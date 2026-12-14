@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Age calculator | Samuel Muli</title>
+  <meta name="description" content="Find your exact age, see your zodiac sign and count down to your next birthday. Your birth date stays on your device.">
+  <link rel="canonical" href="https://www.mulisamuel.name.ng/age-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Samuel Muli">
+  <meta property="og:title" content="Age calculator | Samuel Muli">
+  <meta property="og:description" content="Find your exact age, see your zodiac sign and count down to your next birthday. Your birth date stays on your device.">
+  <meta property="og:url" content="https://www.mulisamuel.name.ng/age-calculator/">
+  <meta property="og:image" content="https://www.mulisamuel.name.ng/img/social/age-calculator.jpg">
+  <meta property="og:image:secure_url" content="https://www.mulisamuel.name.ng/img/social/age-calculator.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Samuel Muli’s age calculator with a calendar and clock.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Age calculator | Samuel Muli">
+  <meta name="twitter:description" content="Find your exact age, see your zodiac sign and count down to your next birthday. Your birth date stays on your device.">
+  <meta name="twitter:image" content="https://www.mulisamuel.name.ng/img/social/age-calculator.jpg">
+  <meta name="twitter:image:alt" content="Samuel Muli’s age calculator with a calendar and clock.">
+  <meta name="author" content="Samuel Muli">
+  <meta name="theme-color" content="#fafaf8">
+  <link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../tools.css">
+  <script src="../script.js" defer></script>
+  <script type="module" src="../age.js"></script>
+</head>
+<body class="tool-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="Samuel Muli, home">
+        <svg aria-hidden="true"><use href="../img/icons.svg#brand"/></svg>
+      </a>
+      <nav class="navbar" aria-label="Tools">
+        <a href="../unit-converter/">Unit converter</a>
+        <a href="../age-calculator/" aria-current="page">Age calculator</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button theme-toggle" id="themeToggle" aria-label="Switch theme" hidden>
+          <svg class="icon moon" aria-hidden="true"><use href="../img/icons.svg#moon"/></svg>
+          <svg class="icon sun" aria-hidden="true"><use href="../img/icons.svg#sun"/></svg>
+        </button>
+        <a href="../portfolio" class="button button-dark"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#left"/></svg>All projects</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap tools" tabindex="-1">
+    <p class="eyebrow">Tools</p>
+    <h1>Age calculator<span>.</span></h1>
+    <p class="tool-lead">Find your exact age and count down to your next birthday. Your birth date stays on this device.</p>
+    <noscript>Turn on JavaScript in your browser to use this tool.</noscript>
+    <div class="tool-grid age-layout">
+      <section class="panel" aria-label="Birth details">
+        <form id="age-form" novalidate>
+          <label for="dob">Date and time of birth</label>
+          <div class="date-field">
+            <input type="datetime-local" id="dob" required aria-describedby="date-help date-error">
+            <div>
+              <button type="button" id="scrollUp" aria-label="Add a day"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#up"/></svg></button>
+              <button type="button" id="scrollDown" aria-label="Subtract a day"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#down"/></svg></button>
+            </div>
+          </div>
+          <p id="date-error" role="status" data-state="error"></p>
+          <p class="hint" id="date-help">Use local time. If you’re unsure, enter midnight for an estimate.</p>
+          <button type="submit" class="button button-primary">Calculate age <svg class="icon" aria-hidden="true"><use href="../img/icons.svg#right"/></svg></button>
+          <button type="button" id="shareAgeBtn" class="button button-outline" hidden>Copy age to share</button>
+          <p role="status" id="age-message"></p>
+          <textarea id="share-text" readonly aria-label="Copy this text to share" hidden></textarea>
+        </form>
+        <details>
+          <summary>How it works</summary>
+          <p class="hint">Focus the date field and scroll, or use the arrows to adjust a day. Hold Shift for months or Ctrl with the arrows for years.</p>
+          <p class="hint">In a non-leap year, a February 29 birthday counts on February 28. The countdown uses your birth time.</p>
+        </details>
+      </section>
+      <div class="results">
+        <section class="panel age-total">
+          <h2>Current age</h2>
+          <dl class="age-units" id="current-age">
+            <div><dt>Years</dt><dd class="unit-value" data-unit="years">—</dd></div>
+            <div><dt>Months</dt><dd class="unit-value" data-unit="months">—</dd></div>
+            <div><dt>Days</dt><dd class="unit-value" data-unit="days">—</dd></div>
+            <div><dt>Hours</dt><dd class="unit-value" data-unit="hours">—</dd></div>
+            <div><dt>Minutes</dt><dd class="unit-value" data-unit="minutes">—</dd></div>
+            <div><dt>Seconds</dt><dd class="unit-value" data-unit="seconds">—</dd></div>
+            <div><dt>Milliseconds</dt><dd class="unit-value" data-unit="milliseconds">—</dd></div>
+          </dl>
+        </section>
+        <section class="panel age-total">
+          <h2>Until your next birthday</h2>
+          <dl class="age-units" id="next-birthday">
+            <div><dt>Years</dt><dd class="unit-value" data-unit="years">—</dd></div>
+            <div><dt>Months</dt><dd class="unit-value" data-unit="months">—</dd></div>
+            <div><dt>Days</dt><dd class="unit-value" data-unit="days">—</dd></div>
+            <div><dt>Hours</dt><dd class="unit-value" data-unit="hours">—</dd></div>
+            <div><dt>Minutes</dt><dd class="unit-value" data-unit="minutes">—</dd></div>
+            <div><dt>Seconds</dt><dd class="unit-value" data-unit="seconds">—</dd></div>
+            <div><dt>Milliseconds</dt><dd class="unit-value" data-unit="milliseconds">—</dd></div>
+          </dl>
+        </section>
+        <div class="age-extras" hidden>
+          <section class="panel">
+            <h2>Zodiac sign</h2>
+            <p id="zodiac-sign"></p>
+            <p id="zodiac-dates" class="hint"></p>
+          </section>
+          <section class="panel">
+            <h2>Birthday fact</h2>
+            <p id="fun-fact"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+    <dialog id="birthdayPopup" aria-labelledby="birthday-title">
+      <h2 id="birthday-title">Happy birthday<span>!</span></h2>
+      <p id="birthdayFact"></p>
+      <button class="button button-primary" data-close>Celebrate</button>
+    </dialog>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a href="../">© 2026 Samuel Muli</a>
+      <button class="text-link" data-privacy hidden>Privacy settings</button>
+      <a class="text-link" href="../contact">Contact me <svg class="icon" aria-hidden="true"><use href="../img/icons.svg#up-right"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>

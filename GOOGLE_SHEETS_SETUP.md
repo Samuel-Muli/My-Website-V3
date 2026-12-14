@@ -1,212 +1,51 @@
-# Google Sheets Visitor Tracking — Setup Guide
+# Google Sheets visitor tracking
 
-This guide connects your portfolio's visitor tracker to a live Google Sheet so that every visit, name, email, and location is stored permanently in the cloud — not just in the visitor's browser localStorage.
+The site already has an Apps Script web app URL in `visitors.js`. Keep that URL when updating the current deployment. The sheet ID and recipient in the repository are placeholders. Preserve the existing private values in the Apps Script editor.
 
----
+## Update the existing deployment
 
-## What You'll Need
+1. Open the current spreadsheet and select **Extensions → Apps Script**. Save the existing project and note the configured sheet ID, tab name and optional email privately.
+2. Copy the contents of `google-sheet-backend.js` into the editor. Restore the deployment’s `SHEET_ID`, `SHEET_NAME` and optional `ADMIN_EMAIL`. Leave the email placeholder unchanged if Web3Forms alone should deliver visit notes.
+3. Confirm that the tab uses the original 15 columns and has an empty column P for **Visit ID**. The script adds the heading when it encounters the original layout. Keep any custom columns after P. Set the Apps Script time zone to the time zone used for daily totals.
+4. Save the script. Choose **Deploy → Manage deployments**, edit the existing web app, select **New version** and deploy. Retaining the deployment preserves its URL.
+5. Follow the checks below on a test copy before relying on live totals. Pushing this repository does not change the running Apps Script.
 
-- A Google account
-- Your `google-sheet-backend.js` file (already provided)
-- Your `script.js` (already has `SHEET_CONFIG` built in at the top)
-- 10–15 minutes
+The existing endpoint can continue to accept one append per session. Until the update is deployed, notes added after the first append are sent through Web3Forms and kept locally with the visitor’s consent. The frontend avoids appending a second row on older deployments.
 
----
+## Set up a new sheet
 
-## Step 1 — Create the Google Sheet
+1. Create a private spreadsheet at [Google Sheets](https://sheets.google.com/). Copy the ID between `/d/` and `/edit` in its address.
+2. Open **Extensions → Apps Script**, paste the backend file and set the sheet ID there. The default tab name is `Visitors`. The script creates the tab and its headings if needed.
+3. Choose **Deploy → New deployment → Web app**. Select execution as the owner and allow **Anyone** if you want unsigned portfolio visitors to log visits. Review the requested permissions before authorizing. Keep the spreadsheet itself private.
+4. Paste the resulting web app URL ending in `/exec` into `SHEET_CONFIG.sheetScriptUrl` in `visitors.js`. An empty string disables cloud sync. Leave the existing URL in place for the current site.
 
-1. Go to [sheets.google.com](https://sheets.google.com) and click **+ Blank spreadsheet**
-2. Name it something like `Samuel Muli — Visitor Tracker`
-3. Look at the URL. It will look like:
-   ```
-   https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms/edit
-   ```
-   Copy the long ID between `/d/` and `/edit`. That is your **Sheet ID**.
-   
-   > ✅ Save it — you'll need it in Step 3.
+## What happens when someone visits
 
----
+- Analytics starts only after **Allow analytics**. A visitor can decline or change the choice later in **Privacy settings**. The age calculator and converter do not log visits.
+- The portfolio creates one random ID per tab session and stores up to 1,000 visits in that browser. A location request to ipapi.co is optional and can fail without blocking page use.
+- A JSON message travels as a `text/plain` POST to Apps Script. The backend records the visit. The current version recognizes repeat IDs and can attach an explicit note to the existing row.
+- The contact form and **Leave a visit note** send to Web3Forms only on submission. When analytics is off, no visit record is created. Setting an Apps Script recipient enables a second optional notification for an explicitly submitted note. Passive visits in the updated backend do not trigger email.
+- GET returns aggregate counts and the update capability. No visitor rows are returned. A browser-local dashboard and CSV use records on that browser only.
 
-## Step 2 — Open Google Apps Script
+| Columns | Data |
+| --- | --- |
+| A–C | Server timestamp, visitor-local date and time |
+| D–F | Optional name, email and purpose from a visit note |
+| G–H | IP and approximate location, when available |
+| I–K | Device class, screen resolution and browser |
+| L–M | Page without query parameters, referring origin |
+| N–P | Notification choice, reserved fingerprint column, random visit ID |
 
-1. In your Google Sheet, click the menu: **Extensions → Apps Script**
-2. A new tab opens with a code editor showing a default empty function — delete everything in it
+## Check a test deployment
 
----
+1. Use a private window. Open the portfolio and decline analytics. Check that no visit or location request occurs.
+2. In **Privacy settings**, allow analytics. Check that one row appears in the intended tab, then reload to confirm it stays at one.
+3. Activate the copyright in the portfolio footer seven times within three seconds. Open **Visit dashboard**, set a local passphrase on first use and select **Refresh**. Check that the totals agree with the sheet.
+4. With a test Web3Forms recipient, leave a visit note. In the updated deployment the same row should gain the details. A legacy row without an ID remains unchanged.
+5. To test the Apps Script editor independently, run `testDoPost` on a test spreadsheet. This writes a sample row. Running `doPost` by itself has no request body.
 
-## Step 3 — Paste the Backend Code
+## Troubleshooting and privacy
 
-1. Open your `google-sheet-backend.js` file
-2. Copy the **entire file** and paste it into the Apps Script editor (replacing the empty function)
-3. At the top of the file, fill in your two values:
+If totals fail to refresh, confirm the web app URL, deployment access, sheet ID, tab permissions, script time zone and execution logs. A failed network response can follow a successful append. Inspect the sheet before trying again. A blocked IP lookup leaves location blank.
 
-```javascript
-var SHEET_ID    = '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms'; // ← your Sheet ID from Step 1
-var ADMIN_EMAIL = 'samuel@example.com';                               // ← your email address
-```
-
-4. Click the **💾 Save** icon (or press `Ctrl + S`)
-5. Name the project something like `PortfolioVisitorTracker` when prompted
-
----
-
-## Step 4 — Deploy as a Web App
-
-1. Click the blue **Deploy** button (top right) → **New deployment**
-2. Click the gear icon ⚙️ next to "Type" → Select **Web app**
-3. Fill in the settings exactly like this:
-
-   | Setting | Value |
-   |---|---|
-   | Description | Portfolio Visitor Tracker |
-   | Execute as | **Me** |
-   | Who has access | **Anyone** |
-
-4. Click **Deploy**
-5. Google will ask you to **authorise** the script — click **Authorise access**
-6. Choose your Google account → Click **Advanced** → **Go to PortfolioVisitorTracker (unsafe)**
-
-   > This "unsafe" warning is just because it's your own unverified script — it is safe.
-
-7. Click **Allow**
-8. You'll see a screen with your **Web App URL**. It looks like:
-   ```
-   https://script.google.com/macros/s/AKfycbxXXXXXXXXXXXXXXXXXXXXXXX/exec
-   ```
-
-   > ✅ Copy this URL — you'll need it in Step 5.
-
----
-
-## Step 5 — Connect to Your Website
-
-Open your `script.js` file and find these lines at the very top:
-
-```javascript
-const SHEET_CONFIG = {
-    sheetScriptUrl: '',   // ← paste your Apps Script Web App URL here
-    enabled: function () { return !!this.sheetScriptUrl; }
-};
-```
-
-Replace the empty string with your Web App URL:
-
-```javascript
-const SHEET_CONFIG = {
-    sheetScriptUrl: 'https://script.google.com/macros/s/AKfycbxXXXXXXXXXXXXXXXXXXXXXXX/exec',
-    enabled: function () { return !!this.sheetScriptUrl; }
-};
-```
-
-Save the file and upload it to your hosting.
-
----
-
-## Step 6 — Test It
-
-1. Open your portfolio website in a **new private/incognito window** (to simulate a fresh visitor)
-2. Wait 2 seconds for the visitor popup to appear
-3. Open your Google Sheet — you should see a new row appear within a few seconds with:
-   - Timestamp, Date, Time
-   - IP address and Location (city, country)
-   - Device type, Screen resolution, Browser
-   - Page URL and Referrer
-4. Open the Admin Dashboard on your site (7 consecutive clicks on the footer copyright text within 3 seconds)
-5. Check that the status indicator shows **🟢 Sheet connected** and the total count matches the sheet
-
-> If no row appears, check Step 7 — Troubleshooting.
-
-Note: This steps makes a new sheet in the spreadsheet. So be shore to check the bottom of page and navigate to the new sheet which will likely be namened as Samuel Muli — Visitor Tracker or whtaever you named your spreadsheet, next to sheet 1.
-
----
-
-## What Gets Logged
-
-Every column in your Google Sheet is explained below:
-
-| Column | What it contains |
-|---|---|
-| Timestamp | Exact ISO timestamp of the visit |
-| Date | Local date (e.g. 24/04/2026) |
-| Time | Local time (e.g. 14:32:05) |
-| Name | Visitor's name if they filled in the popup form |
-| Email | Visitor's email if they filled in the popup form |
-| Purpose | Reason for visiting if they filled in the popup form |
-| IP | Visitor's public IP address |
-| Location | City and country (e.g. Nairobi, Kenya) |
-| Device | Mobile or Desktop |
-| Resolution | Screen size (e.g. 1920x1080) |
-| Browser | Chrome / Firefox / Safari / Edge / Opera |
-| Page | The full URL they visited |
-| Referrer | Where they came from (Direct, Google, etc.) |
-| Notified | Yes if visitor ticked "Notify Samuel", No otherwise |
-| Fingerprint | Reserved for future use |
-
----
-
-## How the Two Systems Work Together
-
-```
-Visitor arrives
-      │
-      ├── localStorage  ←  always runs, works offline
-      │       stores visit data in visitor's browser
-      │
-      └── Google Sheet  ←  runs when sheetScriptUrl is set
-              ↓
-        IP lookup (ipapi.co) completes
-              ↓
-        Full visit row sent to Apps Script
-              ↓
-        Row saved in Google Sheet
-              ↓
-        (Optional) Email sent to ADMIN_EMAIL
-```
-
-The sheet is the **permanent record**. localStorage is the **fallback** — it keeps working even if the sheet request fails. The dashboard counter shows whichever source has data, preferring the sheet.
-
----
-
-## Step 7 — Troubleshooting
-
-**"Sheet not configured" shows in dashboard even after I pasted the URL**  
-→ Make sure there are no extra spaces inside the quotes. The URL must start with `https://`
-
-**Row not appearing in the sheet**  
-→ Open browser DevTools (F12) → Console tab → look for a red error starting with `logToSheet`. The most common cause is the script not being deployed with "Anyone" access.
-
-**"Exception: Access denied" in Apps Script logs**  
-→ Go back to Apps Script → Deploy → Manage deployments → Edit → confirm "Who has access" is set to **Anyone** (not "Anyone with Google account")
-
-**Email not arriving**  
-→ Check that `ADMIN_EMAIL` in `google-sheet-backend.js` is replaced with your real email and the script was redeployed after the change. Also check your spam folder.
-
-**Need to update the backend code later**  
-→ After editing `google-sheet-backend.js` in Apps Script, go to Deploy → **Manage deployments** → Edit → change the version to **New version** → Deploy. The URL stays the same.
-
-**CORS error in console**  
-→ This is normal for Apps Script — the fetch still succeeds. Apps Script returns CORS headers only for GET, not POST. The data is still logged correctly.
-
----
-
-## Optional: Viewing Data Nicely
-
-Once you have data in the sheet, you can:
-
-- **Filter by date**: Click the Date column header → Data → Create a filter
-- **Count visits per day**: In a new sheet tab, use `=COUNTIF(Visitors!B:B, "24/04/2026")`
-- **See unique visitors**: `=COUNTA(UNIQUE(Visitors!G:G))` on the IP column
-- **Chart visits over time**: Select Date + a count column → Insert → Chart → Line chart
-
----
-
-## Security Note (For Later)
-
-The Web App URL acts like an API key — anyone who has it can log rows to your sheet. Since it's embedded in your public JavaScript, it's visible to anyone who views your source. This is acceptable for a portfolio visitor tracker, but when you're ready to harden it:
-
-- Add an `origin` or `referrer` check inside `doPost()` in the Apps Script to only accept requests from your domain
-- Rotate the deployment periodically (Deploy → New version → new URL → update `script.js`)
-
----
-
-*Setup guide for Samuel Muli Portfolio — Last updated April 2026*
+A public web app URL is visible in client code and can receive unsolicited requests. Keep the sheet private, restrict editor access, monitor quotas and define a retention period. Clearing browser data removes the local dashboard lock and history. It does not remove previously stored sheet entries. Remove those from the private sheet if needed.
