@@ -11,9 +11,9 @@ RewriteRule ^(?:visitors\.json|\.git(?:/|$)) - [F,L,NC]
 RewriteCond %{THE_REQUEST} \s/+(?:[^?\s]+/)?(?:index(?:\.html)?|home)/?[?\s] [NC]
 RewriteRule ^(?:index(?:\.html)?|home)/?$ ./ [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s] [NC]
-RewriteRule ^(age-calculator|unit-converter)/index\.html$ $1/ [R=301,L]
-RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s] [NC]
 RewriteRule ^(about|services|portfolio|contact)/index\.html$ $1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s] [NC]
+RewriteRule ^((?:[A-Za-z0-9_\x20-]+/)+)index\.html$ $1 [R=301,L]
 
 # Section entry pages include the social metadata for that particular URL.
 RewriteRule ^(about|services|portfolio|contact)/$ $1 [R=301,L]
@@ -23,6 +23,17 @@ RewriteRule ^(about|services|portfolio|contact)$ $1/index.html [END]
 RewriteRule ^Your(?:\x20|_|-)Age(?:\.html)?/?$ age-calculator/ [R=301,L,NC]
 RewriteRule ^unit(?:\x20|_)converter(?:\.html)?/?$ unit-converter/ [R=301,L,NC]
 RewriteRule ^(age-calculator|unit-converter)(?:\.html)?$ $1/ [R=301,L]
+
+# Future pages, e.g. work/design.html, also have clean URLs. Only redirect
+# explicit browser requests, never an internal rewrite or a missing file.
+RewriteCond %{THE_REQUEST} \s/+[^?\s]+\.html[?\s] [NC]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^([A-Za-z0-9_-][A-Za-z0-9_/\x20-]*)\.html$ $1 [R=301,L]
+
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([A-Za-z0-9_-][A-Za-z0-9_/\x20-]*)$ $1.html [END]
 
 # php -- BEGIN cPanel-generated handler, do not edit
 # Set the “ea-php74” package as the default “PHP” programming language.

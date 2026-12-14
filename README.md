@@ -28,6 +28,8 @@ The portfolio links use the History API, keep unrelated query parameters, and su
 
 The tool URLs are `/age-calculator/` and `/unit-converter/`. Each directory has a real index page. Keep the original files `Your Age.html` and `unit converter.html` as redirects for old bookmarks on static hosts. Apache also redirects the older extensionless forms. The tools link back to Projects.
 
+For new pages on any static host, create a file such as `my-project/index.html` and link to `/my-project/`. On Apache with rewriting enabled, a standalone file such as `work/design.html` is also available at `/work/design`. Requests for the filename redirect to the clean path and keep the query string. Use lowercase words separated by hyphens, and give each page a unique path.
+
 ## Social previews
 
 The homepage, four section entry pages and both tools contain Open Graph and X card metadata in their HTML. Each includes the page’s own title, summary and absolute canonical URL. The portfolio sections share one 1200 × 630 JPEG. Each tool has its own image of the same size. All three live in `img/social/`. The age calculator shares its clean public URL without a birth date or tracking parameters.
