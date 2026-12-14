@@ -21,12 +21,20 @@ Open [localhost:8000](http://localhost:8000/). On Windows, `py -m http.server 80
 | About | `/about` |
 | Services | `/services` |
 | Contact | `/contact` |
-| Age calculator | [Your Age.html](Your%20Age.html) |
-| Unit converter | [unit converter.html](unit%20converter.html) |
+| Age calculator | [Age calculator](https://www.mulisamuel.name.ng/age-calculator/) |
+| Unit converter | [Unit converter](https://www.mulisamuel.name.ng/unit-converter/) |
 
 The portfolio links use the History API, keep unrelated query parameters, and support Back and Forward. Old bookmarks such as `/#services` open the corresponding clean path. Apache serves the portfolio through `.htaccess`. The four section directories support direct visits and refreshes on static servers such as GitHub Pages. Keep them when publishing to a subdirectory.
 
-The tools retain the original filenames. Apache also supports their previous extensionless addresses. Their header links return to Projects.
+The tool URLs are `/age-calculator/` and `/unit-converter/`. Each directory has a real index page. Keep the original files `Your Age.html` and `unit converter.html` as redirects for old bookmarks on static hosts. Apache also redirects the older extensionless forms. The tools link back to Projects.
+
+## Social previews
+
+The homepage, four section entry pages and both tools contain Open Graph and X card metadata in their HTML. Each includes the page’s own title, summary and absolute canonical URL. The portfolio sections share one 1200 × 630 JPEG. Each tool has its own image of the same size. All three live in `img/social/`. The age calculator shares its clean public URL without a birth date or tracking parameters.
+
+Production links use [www.mulisamuel.name.ng](https://www.mulisamuel.name.ng/). Upload the section and tool directories and the entire `img/social/` directory. Public previews require the production HTML and images to be reachable over HTTPS without signing in. If the production domain changes, update the absolute URLs in the HTML files and `tests/sharing.test.mjs`, then re-export the JPEGs with the new domain.
+
+After deployment, paste a clean address into a WhatsApp draft and check the card before sending. Previously shared links may still display a cached preview.
 
 ## What visitors can do
 
@@ -75,7 +83,7 @@ Only totals and today's count can come from the sheet. Recent rows, unique IPs, 
 
 ## Deployment
 
-- **GitHub Pages or another static host** — publish the site at the domain root or a project subdirectory. Include the section directories, both tools, all frontend scripts, styles, fonts and images. Exclude PHP, Apps Script source, logs, tests and Git metadata from the public upload where possible.
+- **GitHub Pages or another static host** — publish the site at the domain root or a project subdirectory. Include the section directories, both tool directories, legacy redirects, all frontend scripts, styles, fonts and images. Exclude PHP, Apps Script source, logs, tests and Git metadata from the public upload where possible.
 - **Apache or cPanel** — retain `.htaccess`, enable rewriting and configure working HTTPS. The existing cPanel handler is left intact. If using the optional PHP logger, configure a supported PHP version on the host, restrict access to the log and configure its email recipient separately. The main site does not call this script.
 - **Google Sheets** — keep the current endpoint. To enable updating a previously logged visit with a note, redeploy the updated Apps Script using the existing deployment and sheet settings.
 
@@ -87,6 +95,6 @@ With Node 22.12 or newer, run the dependency-free tests from the project root.
 node --test tests/*.mjs
 ```
 
-The tests check conversion factors, round trips, leap days, month boundaries, zodiac dates and the Apps Script contract using an in-memory sheet. They do not deliver mail or change a live spreadsheet.
+The tests check conversion factors, round trips, leap days, month boundaries, zodiac dates, static sharing tags, local paths, legacy redirects and the Apps Script contract using an in-memory sheet. They do not deliver mail or change a live spreadsheet.
 
 Before release, open each section directly, refresh, follow an old hash bookmark, and use Back and Forward. Verify the phone menu, keyboard focus, project filters, theme persistence, form errors, privacy choices and both tools. Test a real delivery only with an intended recipient and a designated test sheet.

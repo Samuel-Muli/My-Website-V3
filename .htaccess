@@ -7,16 +7,22 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Protect the optional server log and repository metadata on Apache.
 RewriteRule ^(?:visitors\.json|\.git(?:/|$)) - [F,L,NC]
 
-# The portfolio uses one document. Direct requests also work without JS routing.
+# Keep explicit index files out of links without redirecting internal directory requests.
 RewriteCond %{THE_REQUEST} \s/+(?:[^?\s]+/)?(?:index(?:\.html)?|home)/?[?\s] [NC]
-RewriteRule ^(?:index(?:\.html)?|home)/?$ ./ [R=302,L]
-RewriteRule ^(about|services|portfolio|contact)/$ $1 [R=302,L]
-RewriteRule ^(?:about|services|portfolio|contact)$ index.html [END]
+RewriteRule ^(?:index(?:\.html)?|home)/?$ ./ [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s] [NC]
+RewriteRule ^(age-calculator|unit-converter)/index\.html$ $1/ [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s] [NC]
+RewriteRule ^(about|services|portfolio|contact)/index\.html$ $1 [R=301,L]
 
-# Preserve the deployed extensionless tool URLs and incoming .html links.
-RewriteCond %{THE_REQUEST} \s/+[^?\s]*\.html[?\s] [NC]
-RewriteRule ^(Your\x20Age|unit\x20converter)\.html$ $1 [R=302,L]
-RewriteRule ^(Your\x20Age|unit\x20converter)$ $1.html [END]
+# Section entry pages include the social metadata for that particular URL.
+RewriteRule ^(about|services|portfolio|contact)/$ $1 [R=301,L]
+RewriteRule ^(about|services|portfolio|contact)$ $1/index.html [END]
+
+# Retain shared links from the original site, with or without an extension.
+RewriteRule ^Your(?:\x20|_|-)Age(?:\.html)?/?$ age-calculator/ [R=301,L,NC]
+RewriteRule ^unit(?:\x20|_)converter(?:\.html)?/?$ unit-converter/ [R=301,L,NC]
+RewriteRule ^(age-calculator|unit-converter)(?:\.html)?$ $1/ [R=301,L]
 
 # php -- BEGIN cPanel-generated handler, do not edit
 # Set the “ea-php74” package as the default “PHP” programming language.

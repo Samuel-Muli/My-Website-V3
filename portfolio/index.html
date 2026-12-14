@@ -3,14 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portfolio | Samuel Muli</title>
+  <title>Selected projects | Samuel Muli</title>
+  <meta name="description" content="Explore eight projects, including a WhatsApp bot, a unit converter, an age calculator and Python automation tools.">
+  <link rel="canonical" href="https://www.mulisamuel.name.ng/portfolio">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Samuel Muli">
+  <meta property="og:title" content="Selected projects | Samuel Muli">
+  <meta property="og:description" content="Explore eight projects, including a WhatsApp bot, a unit converter, an age calculator and Python automation tools.">
+  <meta property="og:url" content="https://www.mulisamuel.name.ng/portfolio">
+  <meta property="og:image" content="https://www.mulisamuel.name.ng/img/social/portfolio.jpg">
+  <meta property="og:image:secure_url" content="https://www.mulisamuel.name.ng/img/social/portfolio.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Samuel Muli, mechanical engineer and developer in Kenya, next to a turbine rotor.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Selected projects | Samuel Muli">
+  <meta name="twitter:description" content="Explore eight projects, including a WhatsApp bot, a unit converter, an age calculator and Python automation tools.">
+  <meta name="twitter:image" content="https://www.mulisamuel.name.ng/img/social/portfolio.jpg">
+  <meta name="twitter:image:alt" content="Samuel Muli, mechanical engineer and developer in Kenya, next to a turbine rotor.">
   <script>
-    // Static hosts serve this directory on a direct request. Reuse the portfolio document.
-    const home = new URL('../', location.href)
-    home.search = location.search
-    home.searchParams.set('section', 'portfolio')
-    location.replace(home)
+    // Share crawlers can read the head without running the portfolio scripts.
+    const home = new URL(location.href);
+    home.pathname = home.pathname.replace(/\/portfolio(?:\/index\.html|\/)?$/, '/');
+    home.searchParams.set('section', 'portfolio');
+    location.replace(home);
   </script>
 </head>
-<body><a href="../#portfolio">Go to portfolio</a></body>
+<body>
+  <h1>Selected projects | Samuel Muli</h1>
+  <p>Explore eight projects, including a WhatsApp bot, a unit converter, an age calculator and Python automation tools.</p>
+  <a href="../#portfolio">Open the portfolio</a>
+</body>
 </html>

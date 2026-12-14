@@ -120,7 +120,7 @@ copy.addEventListener('click', async () => {
   const age = calculateDetailedDifference(birthDate, new Date());
   const label = (value, unit) => value + ' ' + unit + (value === 1 ? '' : 's');
   const text = 'I’m ' + label(age.years, 'year') + ', ' + label(age.months, 'month') + ' and ' + label(age.days, 'day')
-    + ' old. My zodiac sign is ' + getZodiacSign(birthDate).name + '. Calculate yours at ' + location.origin + location.pathname;
+    + ' old. My zodiac sign is ' + getZodiacSign(birthDate).name + '. Calculate yours at ' + document.querySelector('link[rel=canonical]').href;
   try {
     await navigator.clipboard.writeText(text);
     message.textContent = 'Copied to clipboard.';
