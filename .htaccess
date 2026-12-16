@@ -1,8 +1,11 @@
 RewriteEngine On
 
-# Keep the existing HTTPS policy and cPanel PHP handler.
+# Keep the canonical hostname, request path and query string on shared links.
+RewriteCond %{HTTP_HOST} ^www\.mulisamuel\.name\.ng(?::[0-9]+)?$ [NC]
+RewriteRule ^ https://mulisamuel.name.ng%{REQUEST_URI} [R=301,L,NE]
+
 RewriteCond %{HTTPS} off
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301,NE]
 
 # Protect the optional server log and repository metadata on Apache.
 RewriteRule ^(?:visitors\.json|\.git(?:/|$)) - [F,L,NC]

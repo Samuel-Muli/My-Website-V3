@@ -145,7 +145,7 @@ function testDoPost() {
         isMobile:         false,
         screenResolution: '1920x1080',
         userAgent:        'Mozilla/5.0 (Test)',
-        page:             'https://samuelmuli.com/',
+        page:             'https://mulisamuel.name.ng/',
         referrer:         'Direct',
         notify_me:        false,
         botcheck:         '',
@@ -194,7 +194,7 @@ function extractBrowser(ua) {
 
 function sendAdminEmail(data, total) {
   try {
-    var subject = '🚀 New Visit — Samuel Muli Portfolio';
+    var subject = '🚀 New Visit — Muli Samuel Portfolio';
     var body = [
       'New website visit recorded.',
       '',

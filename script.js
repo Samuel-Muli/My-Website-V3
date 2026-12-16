@@ -248,7 +248,7 @@ function setupTyping() {
   const fallback = role.querySelector('.role-static');
   const typed = role.querySelector('.typed-text');
   const button = role.querySelector('button');
-  const roles = ['Mechanical Engineer.', 'Website Developer.', 'Designer.', 'Freelancer.', 'Coder.'];
+  const roles = ['Mechanical Engineer.', 'Software Developer.', 'Website Developer.', 'Designer.', 'Freelancer.', 'Coder.'];
   let index = 0;
   let length = 0;
   let deleting = false;
