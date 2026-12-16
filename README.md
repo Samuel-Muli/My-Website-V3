@@ -1,4 +1,4 @@
-# Samuel Muli’s portfolio
+# Muli Samuel’s portfolio
 
 A personal site for mechanical design, web development and automation, with a live age calculator and a unit converter. It runs on plain HTML, CSS and JavaScript. There is no package install or build step.
 
@@ -21,8 +21,8 @@ Open [localhost:8000](http://localhost:8000/). On Windows, `py -m http.server 80
 | About | `/about` |
 | Services | `/services` |
 | Contact | `/contact` |
-| Age calculator | [Age calculator](https://www.mulisamuel.name.ng/age-calculator/) |
-| Unit converter | [Unit converter](https://www.mulisamuel.name.ng/unit-converter/) |
+| Age calculator | [Age calculator](https://mulisamuel.name.ng/age-calculator/) |
+| Unit converter | [Unit converter](https://mulisamuel.name.ng/unit-converter/) |
 
 The portfolio links use the History API, keep unrelated query parameters, and support Back and Forward. Old bookmarks such as `/#services` open the corresponding clean path. Apache serves the portfolio through `.htaccess`. The four section directories support direct visits and refreshes on static servers such as GitHub Pages. Keep them when publishing to a subdirectory.
 
@@ -30,11 +30,11 @@ The tool URLs are `/age-calculator/` and `/unit-converter/`. Each directory has 
 
 For new pages on any static host, create a file such as `my-project/index.html` and link to `/my-project/`. On Apache with rewriting enabled, a standalone file such as `work/design.html` is also available at `/work/design`. Requests for the filename redirect to the clean path and keep the query string. Use lowercase words separated by hyphens, and give each page a unique path.
 
-## Social previews
+## Search and social previews
 
-The homepage, four section entry pages and both tools contain Open Graph and X card metadata in their HTML. Each includes the page’s own title, summary and absolute canonical URL. The portfolio sections share one 1200 × 630 JPEG. Each tool has its own image of the same size. All three live in `img/social/`. The age calculator shares its clean public URL without a birth date or tracking parameters.
+The homepage includes static Person, ProfilePage and WebSite structured data for Muli Samuel, a Mechanical Engineer & Software Developer in Nairobi, Kenya. The sitemap includes the homepage and both tools. Section links share the homepage canonical URL and have their own Open Graph URLs, titles and descriptions. Each tool has a separate canonical URL and preview. The age calculator shares a clean link without birth dates or tracking parameters.
 
-Production links use [www.mulisamuel.name.ng](https://www.mulisamuel.name.ng/). Upload the section and tool directories and the entire `img/social/` directory. Public previews require the production HTML and images to be reachable over HTTPS without signing in. If the production domain changes, update the absolute URLs in the HTML files and `tests/sharing.test.mjs`, then re-export the JPEGs with the new domain.
+Publish [robots.txt](robots.txt) and [sitemap.xml](sitemap.xml) at the root of [mulisamuel.name.ng](https://mulisamuel.name.ng/). Include the three 1200 × 630 JPEGs in `img/social/`. See [SEO.md](SEO.md) for exact markup, file locations, HTTPS redirects and post-deployment checks.
 
 After deployment, paste a clean address into a WhatsApp draft and check the card before sending. Previously shared links may still display a cached preview.
 
@@ -42,7 +42,7 @@ After deployment, paste a clean address into a WhatsApp draft and check the card
 
 - Browse eight projects by category, explore the rest on GitHub and send a question about a particular service.
 - See a short “Karibu!” greeting on the first portfolio visit in a tab. Close it by scrolling, pressing Escape, choosing the close button or tapping outside. The greeting disappears automatically and **Leave a note** opens the optional form.
-- Pause or resume the five rotating job titles. Reduced motion shows a static introduction.
+- Pause or resume the six rotating job titles. Reduced motion shows a static introduction.
 - Choose a light or dark theme and use the mobile menu with a keyboard. Motion follows the device setting.
 - Calculate a live age and birthday countdown, see the zodiac sign and day of birth, and copy the result. February 29 anniversaries use February 28 in non-leap years. Birth dates stay in memory.
 - Convert length, weight, temperature, area, volume or time. The preview updates instantly. **Convert & save** keeps up to ten results in this browser. The time estimates use a 365-day year and its average month. Gallons, pints and short tons use US units. Metric tonnes are separate.
@@ -100,6 +100,6 @@ With Node 22.12 or newer, run the dependency-free tests from the project root.
 node --test tests/*.mjs
 ```
 
-The tests check conversion factors, round trips, leap days, month boundaries, zodiac dates, static sharing tags, local paths, legacy redirects, visit deduplication, offline recovery, optional details and the Apps Script contract using an in-memory sheet. They do not deliver mail or change a live spreadsheet.
+The tests check conversion factors, round trips, leap days, month boundaries, zodiac dates, structured data, crawl directives, heading order, static sharing tags, local paths, legacy redirects, visit deduplication, offline recovery, optional details and the Apps Script contract using an in-memory sheet. They do not deliver mail or change a live spreadsheet.
 
 Before release, open each section directly, refresh, follow an old hash bookmark, and use Back and Forward. Verify the phone menu, keyboard focus, project filters, theme persistence, form errors, privacy choices and both tools. Test a real delivery only with an intended recipient and a designated test sheet.

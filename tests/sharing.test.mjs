@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
-const host = 'https://www.mulisamuel.name.ng';
+const host = 'https://mulisamuel.name.ng';
 const pages = {
   'index.html': '/',
   'portfolio/index.html': '/portfolio',
@@ -24,10 +24,19 @@ for (const [file, path] of Object.entries(pages)) {
     const meta = Object.fromEntries([...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)]
       .map(([, key, value]) => [key, value]));
     const title = head.match(/<title>(.+)<\/title>/)?.[1];
-    assert.ok(title && meta.description);
+    assert.ok(title.includes('Muli Samuel') && meta.description.includes('Muli Samuel'));
+    assert.equal(meta.author, 'Muli Samuel');
+    assert.equal(meta.robots, 'index, follow');
+    assert.equal(meta['og:site_name'], meta.author);
+    assert.equal(meta['og:locale'], 'en_KE');
+    assert.equal(meta['twitter:creator'], '@Kithome_SaMu');
+    assert.equal(meta['twitter:site'], meta['twitter:creator']);
     assert.equal(meta['og:type'], 'website');
     assert.equal(meta['og:url'], host + path);
-    assert.ok(head.includes('<link rel="canonical" href="' + host + path + '">'));
+    // Section links have distinct social cards but describe parts of the homepage.
+    const canonical = path.endsWith('/') ? path : '/';
+    const links = [...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
+    assert.deepEqual(links.map(match => match[1]), [host + canonical]);
     assert.equal(meta['twitter:card'], 'summary_large_image');
     for (const namespace of ['og', 'twitter']) {
       assert.equal(meta[namespace + ':title'], title);
