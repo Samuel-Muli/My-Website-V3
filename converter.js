@@ -24,7 +24,21 @@ function unitLabel(unit, value) {
 }
 const format = n => Math.abs(n) >= 1e12 || (n !== 0 && Math.abs(n) < 1e-7) ? n.toExponential(7) : number.format(n);
 const historyKey = 'conversionHistory';
-let conversions = site.records(historyKey).filter(row => row.fromUnit && row.toUnit && row.result != null).slice(0, 10);
+// Older releases saved incorrect results for some unit pairs. Trust the
+// recorded inputs, not the saved answer, and use the same math as preview().
+function refreshHistoryRow(row) {
+  if (!row || !Object.hasOwn(factors, row.category) || !Number.isFinite(row.value)) return null;
+  try {
+    const corrected = convert(row.value, row.category, row.fromUnit, row.toUnit);
+    return Number.isFinite(corrected) ? { ...row, result: format(corrected) } : null;
+  } catch {
+    // An invalid or obsolete entry must not prevent the tool from loading.
+    return null;
+  }
+}
+// Don't write or clear browser storage on page load. Normal save/remove actions
+// persist the refreshed entries with their original timestamps and input data.
+let conversions = site.records(historyKey).map(refreshHistoryRow).filter(Boolean).slice(0, 10);
 let category;
 
 function setCategory(next) {
@@ -76,7 +90,7 @@ function renderHistory() {
   conversions.forEach((item, index) => {
     const li = document.createElement('li');
     const text = document.createElement('span');
-    text.textContent = item.value + ' ' + unitLabel(item.fromUnit, item.value) + ' → ' + item.result + ' ' + unitLabel(item.toUnit, item.result);
+    text.textContent = item.value + ' ' + unitLabel(item.fromUnit, item.value) + ' → ' + item.result + ' ' + unitLabel(item.toUnit, Number(item.result.replaceAll(',', '')));
     const remove = document.createElement('button');
     remove.textContent = '×';
     remove.setAttribute('aria-label', 'Remove ' + text.textContent);
